@@ -1,4 +1,5 @@
 import type { ISODate, PlannedSession } from '../data/types'
+import { addDays } from './dates'
 import { describeWorkout } from './sessionPaces'
 
 /**
@@ -82,6 +83,37 @@ export function buildIcs(sessions: PlannedSession[], slotOf: (date: ISODate) => 
       'END:VEVENT',
     )
   }
+  out.push('END:VCALENDAR')
+  return out.map(fold).join('\r\n') + '\r\n'
+}
+
+/**
+ * RAPPELS : l'appli ne peut pas envoyer de notification sans serveur, l'agenda de l'iPhone si.
+ * 30 jours de rappels à partir de l'arrêt du tabac (ou d'aujourd'hui).
+ */
+export function buildReminders(o: { from: ISODate; quit?: { date: ISODate; time?: string }; now: Date }): string {
+  const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Coach//Rappels//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Coach']
+  const add = (uid: string, date: ISODate, time: string, title: string, text: string, days = 1) =>
+    out.push(
+      'BEGIN:VEVENT',
+      `UID:${uid}@coach`,
+      `DTSTAMP:${stamp(o.now)}`,
+      `DTSTART:${local(date, time)}`,
+      `DTEND:${addMinutes(date, time, 5)}`,
+      ...(days > 1 ? [`RRULE:FREQ=DAILY;COUNT=${days}`] : []),
+      `SUMMARY:${esc(title)}`,
+      `DESCRIPTION:${esc(text)}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${esc(title)}`,
+      'TRIGGER:PT0M',
+      'END:VALARM',
+      'END:VEVENT',
+    )
+  if (o.quit && o.quit.date >= o.from) add('jour-j', o.quit.date, o.quit.time ?? '21:00', '🚭 Dernière cigarette', 'Jette paquets, briquets et cendriers. Ouvre Coach : tes raisons sont là.')
+  const start = o.quit && o.quit.date >= o.from ? addDays(o.quit.date, 1) : o.from
+  add('check-matin', start, '07:30', '☀️ Coach : check du matin', 'Dix secondes : comment tu te sens.', 30)
+  add('soir', start, '20:30', '🌙 Coach : ta journée', 'Dis à ton coach ce qui s’est passé, et prépare demain.', 30)
   out.push('END:VCALENDAR')
   return out.map(fold).join('\r\n') + '\r\n'
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getCalendarOptions, openCalendar, saveCalendarOptions, type CalendarOptions } from '../../app/calendar'
+import { getCalendarOptions, openCalendar, openReminders, saveCalendarOptions, type CalendarOptions } from '../../app/calendar'
 import { todayISO } from '../../domain/dates'
 
 const SLOT_LABEL = { matin: 'Matin', midi: 'Midi', soir: 'Soir' } as const
@@ -32,6 +32,15 @@ export function CalendarCard() {
           Partager le fichier
         </button>
       </div>
+      <button
+        className="btn-secondary w-full"
+        onClick={async () => {
+          await openReminders(todayISO())
+          setMsg('Rappels du matin (7 h 30) et du soir (20 h 30) pendant 30 jours. Sur l’iPhone, choisis « Tout ajouter ».')
+        }}
+      >
+        🔔 Rappels pour tenir (30 jours)
+      </button>
       {msg && <p className="text-sm" role="status">{msg}</p>}
       <details>
         <summary className="text-sm min-h-[40px] flex items-center">Heures et alerte</summary>

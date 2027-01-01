@@ -8,6 +8,7 @@ import { getTabac, KEYS } from '../../app/config'
 import { addDays, formatLongFr, todayISO } from '../../domain/dates'
 import { MILESTONES, PREP_STEPS, TABAC_HELP, TRIGGERS, rhrTrend, tabacStatus, yearlyCost, type TabacSettings } from '../../domain/tabac'
 import { getCravings, logCraving } from '../../app/tabac'
+import { openReminders } from '../../app/calendar'
 import { CagnotteCard } from '../components/CagnotteCard'
 import { LineChart } from '../components/Charts'
 import { Stepper } from '../components/Choice'
@@ -131,6 +132,10 @@ export function Tabac() {
       </section>
 
       {status && <CagnotteCard saved={status.moneySaved ?? 0} perDay={(s.cigsPerDayBefore / s.cigsPerPack) * s.packPrice} />}
+
+      <button className="btn-secondary w-full" onClick={() => openReminders(today)}>
+        🔔 Rappels dans mon agenda (30 jours)
+      </button>
 
       <Link to="/souffle" className="btn-secondary w-full">
         🫁 Test du souffle

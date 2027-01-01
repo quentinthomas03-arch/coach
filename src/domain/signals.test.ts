@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MorningCheckin } from '../data/types'
+import { buildReminders } from './ics'
 import { cigaretteLogs, hear, overlayCheckins, restartFrom, type Signal } from './signals'
 
 const D = '2027-01-05'
@@ -34,5 +35,14 @@ describe('dis-le à ton coach', () => {
     const quit = new Date('2027-01-03T21:00:00')
     expect(restartFrom(quit, [sig('fume', '2027-01-02')], 'fume', quit)).toEqual(quit)
     expect(restartFrom(quit, [sig('fume')], 'fume', quit)).toEqual(new Date(`${D}T18:00:00`))
+  })
+})
+
+describe('rappels', () => {
+  it('commencent le lendemain de l’arrêt', () => {
+    const ics = buildReminders({ from: '2027-01-02', quit: { date: '2027-01-03', time: '21:00' }, now: new Date('2027-01-02T00:00:00Z') })
+    expect(ics).toContain('DTSTART:20270103T210000')
+    expect(ics).toContain('DTSTART:20270104T073000')
+    expect(ics).toContain('RRULE:FREQ=DAILY;COUNT=30')
   })
 })

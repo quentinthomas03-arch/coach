@@ -128,7 +128,7 @@ export function Tabac() {
         )}
       </section>
 
-      {status?.phase === 'sans-tabac' && <CagnotteCard saved={status.moneySaved ?? 0} perDay={(s.cigsPerDayBefore / s.cigsPerPack) * s.packPrice} />}
+      {status && <CagnotteCard saved={status.moneySaved ?? 0} perDay={(s.cigsPerDayBefore / s.cigsPerPack) * s.packPrice} />}
 
       <Link to="/souffle" className="btn-secondary w-full">
         🫁 Test du souffle

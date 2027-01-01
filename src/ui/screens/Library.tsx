@@ -4,7 +4,6 @@ import { LIBRARY, MOBILITY, searchLibrary } from '../../domain/library'
 
 const MUSCLES = [...new Set(LIBRARY.map((e) => e.muscle))].sort((a, b) => a.localeCompare(b, 'fr'))
 const CATEGORIES = [...new Set(LIBRARY.map((e) => e.category))]
-const LEVEL = ['', 'Facile', 'Intermédiaire', 'Avancé']
 
 export function Library() {
   const [text, setText] = useState('')
@@ -43,7 +42,7 @@ export function Library() {
           <li key={e.name} className="card">
             <p className="font-semibold">{e.name}</p>
             <p className="text-xs text-muted">
-              {e.muscle} · {e.category} · {LEVEL[e.level]}
+              {e.muscle} · {e.category}
               {e.sides ? ' · des deux côtés' : ''}
             </p>
             <p className="text-sm mt-1">{e.description}</p>

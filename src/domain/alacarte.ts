@@ -3,6 +3,7 @@ import { easyWorkout, fartlekWorkout } from './forme'
 import { applyPaces, type SessionPaces } from './sessionPaces'
 import { withRoutines, type FragileZone } from './routines'
 import { estimateDurationSec, type Block, type Workout } from './workout'
+import { getLevel } from './reprise'
 import { buildStrengthSession, getExercise, itemDurationSec, sessionDurationSec, type StrengthItem, type StrengthSession } from './strength'
 import type { Quality } from './evaluation'
 
@@ -32,6 +33,8 @@ export interface RunRequest {
   feeling: Feeling
   /** Vrai une fois la reprise terminée (30 min de course continue). */
   canRunContinuously: boolean
+  /** Niveau de reprise (1 à 9), tant que je ne cours pas en continu. */
+  repriseLevel?: number
   /** Séance dure aujourd'hui ou hier. */
   hardRecently: boolean
   paces?: SessionPaces
@@ -52,15 +55,16 @@ const ROUTINES_MIN = 9
 
 const step = (label: string, sec: number, zone: number) => ({ label, durationSec: sec, target: { kind: 'hrZone' as const, zone } })
 
-function walkRun(minutes: number): Workout {
-  const reps = Math.max(3, Math.floor((minutes - 10) / 3.5))
-  return {
-    blocks: [
-      { role: 'warmup', steps: [step('Marche active', 300, 1)] },
-      { role: 'main', repeat: reps, steps: [step('Course facile', 120, 2), step('Marche', 90, 1)] },
-      { role: 'cooldown', steps: [step('Marche', 300, 1)] },
-    ],
-  }
+/** Marche-course à mon niveau de reprise, ajustée au temps (10 min de marche autour). */
+function walkRun(minutes: number, level: number): Workout {
+  const l = getLevel(level)
+  const room = Math.max(5, minutes - 10) * 60
+  const reps = l.reps > 1 ? Math.max(2, Math.min(l.reps + 2, Math.floor(room / (l.runSec + l.walkSec)))) : 1
+  const main: Block =
+    reps > 1
+      ? { role: 'main', repeat: reps, steps: [step('Course facile', l.runSec, 2), step('Marche', l.walkSec, 1)] }
+      : { role: 'main', steps: [step('Course facile', Math.min(l.runSec, room), 2)] }
+  return { blocks: [{ role: 'warmup', steps: [step('Marche active', 300, 1)] }, main, { role: 'cooldown', steps: [step('Marche', 300, 1)] }] }
 }
 
 /** Structure commune des séances soutenues : échauffement, répétitions, retour au calme. */
@@ -101,7 +105,8 @@ export function buildRun(req: RunRequest): RunProposal {
   if (!req.canRunContinuously) {
     kind = 'marche-course'
     title = 'Marche-course à la carte'
-    workout = walkRun(run)
+    workout = walkRun(run, req.repriseLevel ?? 1)
+    reasons.push('À ton niveau de reprise, sans forcer : tu dois pouvoir parler.')
   } else if (choice === 'fractionne') {
     kind = 'fractionne'
     if (req.feeling === 'forme') {

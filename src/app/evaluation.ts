@@ -67,6 +67,7 @@ export async function alaCarteContext(today: ISODate) {
   const profile = evals.length ? profileFrom(evals.at(-1)!, evals.at(-2)) : undefined
   return {
     canRunContinuously: cfg?.mode === 'forme',
+    repriseLevel: cfg?.repriseLevel ?? 1,
     hardRecently: recentSessions.some((s) => s.key && s.status === 'done') || recentActivities.some((a) => (a.rpe ?? 0) >= 7),
     paces,
     zones: ((await db.profile.get('me'))?.injuries ?? []) as FragileZone[],

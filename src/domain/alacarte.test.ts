@@ -19,6 +19,16 @@ describe('course à la carte', () => {
     expect(buildRun({ ...base, canRunContinuously: false }).kind).toBe('marche-course')
   })
 
+  it('la marche-course suit le niveau de reprise et le temps', () => {
+    for (const repriseLevel of [1, 4, 6, 9])
+      for (const minutes of [30, 40, 70]) {
+        const p = buildRun({ ...base, choice: 'footing', canRunContinuously: false, repriseLevel, minutes })
+        expect(p.durationMin).toBeLessThanOrEqual(minutes + 3)
+      }
+    const run = (l: number) => buildRun({ ...base, choice: 'footing', canRunContinuously: false, repriseLevel: l }).workout
+    expect(toIntervalsText(run(4))).not.toBe(toIntervalsText(run(1)))
+  })
+
   it('séance trop courte : footing', () => {
     expect(buildRun({ ...base, choice: 'seuil', minutes: 30 }).kind).toBe('endurance')
   })

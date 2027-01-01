@@ -24,7 +24,7 @@ export function AlaCarte() {
   const [busy, setBusy] = useState(false)
   if (!ctx) return null
 
-  const request = { choice, minutes: runMin, feeling, canRunContinuously: ctx.canRunContinuously, hardRecently: ctx.hardRecently, paces: ctx.paces, zones: ctx.zones }
+  const request = { choice, minutes: runMin, feeling, canRunContinuously: ctx.canRunContinuously, repriseLevel: ctx.repriseLevel, hardRecently: ctx.hardRecently, paces: ctx.paces, zones: ctx.zones }
   const run = family === 'course' ? buildRun(request) : undefined
   const strength = family === 'renfo' ? buildFocusStrength({ focus, minutes: strengthMin, level: ctx.strengthLevel, feeling, equipment: ctx.equipment, offsets: ctx.offsets, zones: ctx.zones }) : undefined
   const strengthTitle = focus === 'complet' ? 'Renfo complet' : `Renfo ${QUALITY_LABEL[focus].toLowerCase()}`

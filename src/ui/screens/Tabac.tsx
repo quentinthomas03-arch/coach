@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useDbQuery } from '../useDbQuery'
 import { db, setSetting } from '../../data/db'
 import { getTabac, KEYS } from '../../app/config'
@@ -45,6 +46,10 @@ function Settings({ s, onSave }: { s?: TabacSettings; onSave: () => void }) {
         Date d’arrêt
       </label>
       <input id="qd" type="date" className="field" value={d.quitDate} onChange={(e) => setD({ ...d, quitDate: e.target.value })} />
+      <label className="label" htmlFor="qt">
+        Heure de la dernière cigarette
+      </label>
+      <input id="qt" type="time" className="field" value={d.quitTime ?? ''} onChange={(e) => setD({ ...d, quitTime: e.target.value || undefined })} />
       <Stepper label="Cigarettes par jour (avant)" value={d.cigsPerDayBefore} onChange={(v) => setD({ ...d, cigsPerDayBefore: v })} min={1} max={60} />
       <Stepper label="Prix du paquet" value={d.packPrice} onChange={(v) => setD({ ...d, packPrice: v })} min={5} max={25} step={0.1} unit="€" />
       <label className="label" htmlFor="rs">
@@ -66,7 +71,9 @@ function Settings({ s, onSave }: { s?: TabacSettings; onSave: () => void }) {
 
 export function Tabac() {
   const today = todayISO()
-  const [sos, setSos] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const [sosOpen, setSos] = useState(false)
+  const sos = sosOpen || params.has('sos')
   const [edit, setEdit] = useState(false)
   const data = useDbQuery(async () => {
     const s = await getTabac()
@@ -76,6 +83,10 @@ export function Tabac() {
   }, [today])
   if (!data) return null
   const { s, status, rhr } = data
+  const closeSos = () => {
+    setSos(false)
+    setParams({}, { replace: true })
+  }
 
   if (!s || edit)
     return (
@@ -118,7 +129,7 @@ export function Tabac() {
 
       {sos ? (
         <section className="card">
-          <Breathing onEnd={() => setSos(false)} />
+          <Breathing onEnd={closeSos} />
           {s.reasons.length > 0 && (
             <div className="mt-2">
               <p className="font-semibold">Tes raisons :</p>
@@ -130,7 +141,7 @@ export function Tabac() {
             </div>
           )}
           <p className="text-sm text-muted mt-3">Une envie dure en général quelques minutes. Bois un grand verre d’eau, bouge, change de pièce.</p>
-          <SosEnd triggers={s.triggers ?? []} onDone={() => setSos(false)} />
+          <SosEnd triggers={s.triggers ?? []} onDone={closeSos} />
         </section>
       ) : (
         <button className="btn-primary w-full text-lg" onClick={() => setSos(true)}>

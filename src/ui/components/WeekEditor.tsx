@@ -29,7 +29,7 @@ export function WeekEditor({ days, onChange }: { days: DayAvailability[]; onChan
                     onClick={() => set(d.weekday, { maxMinutes: m })}
                     className={`num min-w-[44px] min-h-[44px] px-1.5 rounded-btn border text-sm ${d.maxMinutes === m ? 'bg-ink text-bg border-transparent font-semibold' : 'bg-surface2 border-line'}`}
                   >
-                    {m < 60 ? `${m}′` : `${m / 60}h${m % 60 ? '30' : ''}`}
+                    {m < 60 ? `${m}′` : `${Math.floor(m / 60)}h${m % 60 ? m % 60 : ''}`}
                   </button>
                 ))}
               </div>

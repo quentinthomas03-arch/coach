@@ -10,6 +10,8 @@ import { addDays, daysBetween } from './dates'
 
 export interface TabacSettings {
   quitDate: ISODate
+  /** Heure de la dernière cigarette (HH:mm), facultative. */
+  quitTime?: string
   /** Consommation habituelle avant l'arrêt. */
   cigsPerDayBefore: number
   /** Prix du paquet en euros. */
@@ -74,7 +76,9 @@ export function tabacStatus(s: TabacSettings, logs: CigaretteLog[], today: ISODa
     const n = daysBetween(today, s.quitDate)
     return { phase: 'preparation', daysUntilQuit: n, reached: [], prep: prepStep(n), target: reductionTarget(s.cigsPerDayBefore, n), cravings }
   }
-  const smokedAfterQuit = logs.filter((l) => l.date >= s.quitDate && l.date <= today && l.count > 0).sort((a, b) => (a.date < b.date ? -1 : 1))
+  // Arrêt le soir : ce qui a été fumé dans la journée du jour J n'est pas une rechute.
+  const evening = (s.quitTime ?? '00:00') >= '12:00'
+  const smokedAfterQuit = logs.filter((l) => l.date >= s.quitDate && !(evening && l.date === s.quitDate) && l.date <= today && l.count > 0).sort((a, b) => (a.date < b.date ? -1 : 1))
   const last = smokedAfterQuit[smokedAfterQuit.length - 1]
   const since = last ? addDays(last.date, 1) : s.quitDate
   const days = Math.max(0, daysBetween(since, today))

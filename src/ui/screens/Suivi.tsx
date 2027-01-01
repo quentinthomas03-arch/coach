@@ -7,6 +7,7 @@ import { BarChart, LineChart, StatTile } from '../components/Charts'
 import { useDbQuery } from '../useDbQuery'
 import { PageTitle } from '../Layout'
 import { ProgressSections } from '../components/ProgressSections'
+import { DefiSection } from '../components/DefiSection'
 
 const WEEKS = 8
 const shortDate = (d: string) => {
@@ -69,7 +70,9 @@ export function Suivi() {
 
   return (
     <div className="space-y-4">
-      <PageTitle sub="Tes 8 dernières semaines">Suivi</PageTitle>
+      <PageTitle sub="Tes paliers et tes 8 dernières semaines">Progrès</PageTitle>
+
+      <DefiSection />
 
       {status.alerts.map((a) => (
         <p key={a.rule} className="rounded-card border border-danger/40 bg-danger/10 px-4 py-3 text-[15px]">

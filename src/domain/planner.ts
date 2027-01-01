@@ -206,7 +206,19 @@ export function planWeek(input: WeekPlanInput): WeekPlan {
     ),
   )
   runDays.sort((a, b) => a - b)
-  if (runDays.length < runsNeeded) {
+  // Reprise : jamais deux jours de course d'affilée, quitte à faire une sortie de moins.
+  let restProtected = 0
+  if ((input.mode ?? 'reprise') === 'reprise') {
+    const taken = [...spacingRefs, ...keptRunDays, ...(longDay !== undefined ? [longDay] : [])]
+    const spaced: number[] = []
+    for (const d of runDays) {
+      if (d !== longDay && [...taken, ...spaced].some((x) => Math.abs(x - d) === 1)) restProtected++
+      else spaced.push(d)
+    }
+    runDays.splice(0, runDays.length, ...spaced)
+    if (restProtected) notes.push('Reprise : jamais deux jours de course d’affilée. Une sortie de moins cette semaine, le repos fait partie du plan.')
+  }
+  if (runDays.length < runsNeeded - restProtected) {
     notes.push(`Pas assez de jours disponibles (≥ ${MIN_RUN_MIN} min) : ${runDays.length + keptRunDays.length} sortie(s) au lieu de ${input.runsPerWeek} cette semaine.`)
   }
   const consecutive = runDays.some((d) => runDays.includes(d + 1) || keptRunDays.includes(d + 1) || keptRunDays.includes(d - 1))

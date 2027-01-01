@@ -7,6 +7,7 @@ import type { ExerciseFeedback } from '../../domain/strength'
 import { todayISO } from '../../domain/dates'
 import { formatPrescription } from '../../domain/strength'
 import { buildSteps } from '../../domain/strengthSteps'
+import { ExerciseFigure } from '../components/ExerciseFigure'
 
 /** Petit bip (Web Audio) ; l'iPhone doit ne pas être en mode silencieux. */
 function useBeep() {
@@ -173,6 +174,7 @@ export function StrengthPlayer() {
           </p>
           <h1 className="display text-3xl leading-tight">{item.name}</h1>
           {item.variant && <p className="font-semibold">{item.variant}</p>}
+          <ExerciseFigure id={item.exerciseId} />
           <p className="text-[15px]">{item.description}</p>
           {item.replaced && <p className="text-xs text-muted">Remplace « {item.replaced} » (matériel absent).</p>}
           {step.sec ? (

@@ -22,6 +22,8 @@ import type { CoachMessage } from '../../domain/coach'
 import { Scale5 } from '../components/Segmented'
 import { Choice } from '../components/Choice'
 import { WeatherCard } from '../components/WeatherCard'
+import { NouveauDepart } from '../components/NouveauDepart'
+import { startExpressStrength } from '../../app/depart'
 import { newRecords } from '../../domain/progress'
 import { LockTag, StatusTag, WatchBadge, WorkoutSteps, sessionSummary } from '../components/SessionBits'
 
@@ -73,6 +75,7 @@ function CheckinCard({ today, initial, tabacPrep }: { today: string; initial?: M
   const [c, setC] = useState<Partial<MorningCheckin>>(initial ?? {})
   const [pain, setPain] = useState(!!initial?.douleur)
   const [open, setOpen] = useState(!initial)
+  const [full, setFull] = useState(!!initial)
   const ready = c.physique && c.moral && c.travail && c.viePerso && (!pain || (c.douleur?.zone && c.douleur.intensite))
   const save = async () => {
     await db.checkins.put({ ...(c as MorningCheckin), douleur: pain ? c.douleur : undefined, date: today, at: new Date().toISOString() })
@@ -84,6 +87,45 @@ function CheckinCard({ today, initial, tabacPrep }: { today: string; initial?: M
       <button className="btn-secondary w-full" onClick={() => setOpen(true)}>
         Modifier mon check du matin
       </button>
+    )
+  if (!full)
+    return (
+      <section className="card tint tint-course space-y-3" aria-label="Check du matin">
+        <h2 className="display text-lg">Comment tu te sens ?</h2>
+        <Choice
+          cols={3}
+          value={c.physique}
+          onChange={(v) => setC({ ...c, physique: v, moral: v, travail: v, viePerso: v })}
+          options={[
+            { value: 2, label: '😮‍💨 Pas top' },
+            { value: 3, label: '🙂 Normal' },
+            { value: 4, label: '💪 En forme' },
+          ]}
+        />
+        <Choice
+          label="Hier soir"
+          cols={3}
+          value={c.alcool ?? 'aucun'}
+          onChange={(v) => setC({ ...c, alcool: v, sortie: v !== 'aucun' || c.sortie })}
+          options={[
+            { value: 'aucun', label: 'Pas d’alcool' },
+            { value: '1-2', label: '1-2 verres' },
+            { value: '3+', label: '3 et +' },
+          ]}
+        />
+        {tabacPrep && (
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium">Cigarettes hier</span>
+            <input type="number" inputMode="numeric" min={0} aria-label="Cigarettes fumées hier" className="field w-24 text-center" value={c.cigarettes ?? ''} onChange={(e) => setC({ ...c, cigarettes: e.target.value === '' ? undefined : Number(e.target.value) })} />
+          </div>
+        )}
+        <button className="btn-primary w-full" disabled={!ready} onClick={save}>
+          Valider
+        </button>
+        <button className="w-full min-h-[40px] text-sm underline text-muted" onClick={() => setFull(true)}>
+          Détailler (douleur, eau, moral…)
+        </button>
+      </section>
     )
   return (
     <section className="card tint tint-course space-y-3" aria-label="Check du matin">
@@ -180,7 +222,7 @@ function SessionCard({ s, view }: { s: PlannedSession; view: TodayView }) {
       <h2 className="display text-2xl leading-tight mt-1">{s.title}</h2>
       <p className="num text-lg font-semibold mt-2">{sessionSummary(s)}</p>
       {s.kind !== 'renfo' && (
-        <details className="mt-1" open>
+        <details className="mt-1">
           <summary className="text-sm font-semibold min-h-[40px] flex items-center">Déroulé et allures</summary>
           <WorkoutSteps s={s} />
         </details>
@@ -321,26 +363,6 @@ function ReadinessBadge({ view }: { view: TodayView }) {
   )
 }
 
-function TabacCard({ view }: { view: TodayView }) {
-  const t = view.tabac
-  if (!t) return null
-  return (
-    <Link to="/tabac" className="card tint tint-tabac block">
-      <p className="text-sm font-medium flex items-center gap-2">
-        <span className="chip" aria-hidden>🚭</span> Arrêt du tabac
-      </p>
-      {t.phase === 'preparation' ? (
-        <p className="display text-xl">J−{t.daysUntilQuit}</p>
-      ) : (
-        <p className="display text-xl">
-          {t.daysSmokeFree} jour{(t.daysSmokeFree ?? 0) > 1 ? 's' : ''} sans tabac · <span className="num">{Math.round(t.moneySaved ?? 0)} €</span>
-        </p>
-      )}
-      <p className="text-sm text-muted mt-1">Voir le détail et le bouton SOS envie ›</p>
-    </Link>
-  )
-}
-
 /** Le dimanche (et le samedi soir) : préparer la semaine suivante en 30 secondes. */
 function SundayCard() {
   const wd = new Date().getDay()
@@ -442,33 +464,55 @@ function ResultCard({ s, today }: { s: PlannedSession; today: string }) {
 
 export function Today() {
   const today = todayISO()
+  const nav = useNavigate()
   const view = useDbQuery(() => loadToday(today), [today])
   if (!view) return null
+  // Les cigarettes se notent pendant la préparation et après l'arrêt (une rechute compte).
+  const tabacAsk = !!view.tabac
+  const [first, ...others] = view.messages
   return (
     <div className="space-y-4">
-      <header className="hero rounded-card border border-line px-4 py-5">
-        <p className="text-sm font-medium first-letter:uppercase">{formatLongFr(today)}</p>
-        <h1 className="display text-3xl leading-tight">{greeting()}</h1>
-        {view.readiness ? (
-          <p className="mt-1 font-semibold">
-            Forme du jour : <span className={{ vert: 'text-ok', orange: 'text-warn', rouge: 'text-danger' }[view.readiness.color]}>{view.readiness.color}</span>
-          </p>
-        ) : (
-          <p className="mt-1 text-sm">Ton check du matin en 15 secondes, et le coach s’occupe du reste.</p>
-        )}
-        <div className="flex flex-wrap gap-1.5 mt-2">
-          {view.streak > 0 && <span className="rounded-full bg-surface/80 px-2.5 py-1 text-xs font-semibold">🔥 {view.streak} semaine{view.streak > 1 ? 's' : ''} régulière{view.streak > 1 ? 's' : ''}</span>}
-          {view.status !== 'demarrage' && <span className="rounded-full bg-surface/80 px-2.5 py-1 text-xs font-semibold">{STATUS_LABEL[view.status]}</span>}
-          {view.recoveryLeftH > 0 && <span className="rounded-full bg-surface/80 px-2.5 py-1 text-xs font-semibold">⏳ Récup : encore ~{view.recoveryLeftH} h</span>}
+      <NouveauDepart />
+      <header className="px-1">
+        <p className="text-sm font-medium first-letter:uppercase text-muted">
+          {greeting()} · {formatLongFr(today)}
+        </p>
+        <div className="flex flex-wrap gap-1.5 mt-1">
+          {view.streak > 0 && <span className="rounded-full bg-surface2 px-2.5 py-1 text-xs font-semibold">🔥 {view.streak} semaine{view.streak > 1 ? 's' : ''} régulière{view.streak > 1 ? 's' : ''}</span>}
+          {view.status !== 'demarrage' && <span className="rounded-full bg-surface2 px-2.5 py-1 text-xs font-semibold">{STATUS_LABEL[view.status]}</span>}
+          {view.recoveryLeftH > 0 && <span className="rounded-full bg-surface2 px-2.5 py-1 text-xs font-semibold">⏳ Récup : encore ~{view.recoveryLeftH} h</span>}
         </div>
-        <TodayRings view={view} />
       </header>
       {view.pause && (
         <Link to="/plan" className="block rounded-card border border-warn/40 bg-warn/10 px-4 py-3">
           <strong>Plan en pause</strong> ({view.pause.reason}). Repose-toi bien. Touche ici pour reprendre quand tu es prêt.
         </Link>
       )}
-      <Messages list={view.messages} today={today} />
+      {view.todaySessions.length ? (
+        view.todaySessions.map((s) => <SessionCard key={s.id} s={s} view={view} />)
+      ) : (
+        <section className="card tint tint-sommeil">
+          <h2 className="display text-xl flex items-center gap-2">
+            <span className="chip" aria-hidden>🌿</span> Repos aujourd’hui
+          </h2>
+          <p className="text-muted text-sm mt-1">Récupérer fait partie de l’entraînement. Une marche tranquille est toujours une bonne idée.</p>
+        </section>
+      )}
+      {!view.pause && (
+        <button className="btn-secondary w-full" onClick={() => startExpressStrength(today).then((id) => nav(`/renfo/${id}`))}>
+          ⚡ Renfo express (12 min)
+        </button>
+      )}
+      {!view.checkin ? <CheckinCard today={today} tabacPrep={tabacAsk} /> : <ReadinessBadge view={view} />}
+      {first && <Messages list={[first]} today={today} />}
+      {others.length > 0 && (
+        <details>
+          <summary className="text-sm font-semibold min-h-[44px] flex items-center">
+            {others.length} autre{others.length > 1 ? 's' : ''} message{others.length > 1 ? 's' : ''} du coach
+          </summary>
+          <Messages list={others} today={today} />
+        </details>
+      )}
       {!view.pause && <WeatherCard today={today} />}
       <RaceSoon today={today} />
       <NewRecords today={today} />
@@ -487,18 +531,8 @@ export function Today() {
           </div>
         </section>
       ))}
-      {!view.checkin ? <CheckinCard today={today} tabacPrep={view.tabac?.phase === 'preparation'} /> : <ReadinessBadge view={view} />}
-      {view.todaySessions.length ? (
-        view.todaySessions.map((s) => <SessionCard key={s.id} s={s} view={view} />)
-      ) : (
-        <section className="card tint tint-sommeil">
-          <h2 className="display text-xl flex items-center gap-2">
-            <span className="chip" aria-hidden>🌿</span> Repos aujourd’hui
-          </h2>
-          <p className="text-muted text-sm mt-1">Récupérer fait partie de l’entraînement. Une marche tranquille est toujours une bonne idée.</p>
-        </section>
-      )}
-      {view.checkin && <CheckinCard key={view.checkin.at} today={today} initial={view.checkin} tabacPrep={view.tabac?.phase === 'preparation'} />}
+      <TodayRings view={view} />
+      <NutritionCard today={today} />
       {view.tomorrow.length > 0 && (
         <section className="card">
           <p className="text-sm text-muted">Demain</p>
@@ -519,12 +553,11 @@ export function Today() {
           </p>
         </section>
       )}
+      {view.checkin && <CheckinCard key={view.checkin.at} today={today} initial={view.checkin} tabacPrep={tabacAsk} />}
       <Link to="/notes" className="btn-secondary w-full">
         + Une note pour le coach
       </Link>
       <SundayCard />
-      <NutritionCard today={today} />
-      <TabacCard view={view} />
     </div>
   )
 }

@@ -508,32 +508,37 @@ export function Today() {
           <p className="text-muted text-sm mt-1">Récupérer fait partie de l’entraînement. Une marche tranquille est toujours une bonne idée.</p>
         </section>
       )}
+      <AdviceCard today={today} />
       {!view.pause && (
-        <div className="grid grid-cols-2 gap-2">
-          <Link to="/maintenant" className="btn-primary col-span-2 min-h-[56px] text-lg">
+        <div className="space-y-2">
+          <Link to="/maintenant" className="btn-primary w-full min-h-[56px] text-lg">
             Je fais quoi ?
           </Link>
-          <Link to="/routine/bureau" className="btn-secondary col-span-2">
-            🪑 Pause bureau 5 min
-          </Link>
-          <Link to="/carte" className="btn-secondary px-2">
-            Séance à la carte
-          </Link>
-          <button className="btn-secondary px-2" onClick={() => startExpressStrength(today).then((id) => nav(`/renfo/${id}`))}>
-            ⚡ Renfo 12 min
-          </button>
-          <Link to="/circuits" className="btn-secondary px-2">
-            Circuits
-          </Link>
-          <Link to="/exercices" className="btn-secondary px-2">
-            Exercices
-          </Link>
+          <details>
+            <summary className="text-sm font-semibold min-h-[44px] flex items-center">Toutes les séances</summary>
+            <div className="grid grid-cols-2 gap-2">
+              <Link to="/routine/bureau" className="btn-secondary px-2">
+                Pause bureau
+              </Link>
+              <Link to="/carte" className="btn-secondary px-2">
+                À la carte
+              </Link>
+              <button className="btn-secondary px-2" onClick={() => startExpressStrength(today).then((id) => nav(`/renfo/${id}`))}>
+                Renfo 12 min
+              </button>
+              <Link to="/circuits" className="btn-secondary px-2">
+                Circuits
+              </Link>
+              <Link to="/exercices" className="btn-secondary col-span-2">
+                Exercices
+              </Link>
+            </div>
+          </details>
         </div>
       )}
       <EvaluationDue today={today} />
       <BreathDue today={today} />
       {!view.checkin ? <CheckinCard today={today} tabacPrep={tabacAsk} /> : <ReadinessBadge view={view} />}
-      <AdviceCard today={today} />
       {/* Les alertes restent visibles ; le reste est replié pour ne pas noyer le conseil du jour. */}
       <Messages list={view.messages.filter((m) => m.kind === 'alerte')} today={today} />
       {others.length > 0 && (

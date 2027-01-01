@@ -80,8 +80,8 @@ export function Suivi() {
       <Link to="/evaluation" className="btn-secondary w-full mb-4">
         Mon évaluation et mon profil
       </Link>
-      <DefiSection />
       <ProgressTrends />
+      <DefiSection />
       <ScoresSection />
       <MuscleSection />
       <ZonesSection />

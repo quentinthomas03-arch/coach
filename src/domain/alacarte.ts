@@ -117,7 +117,9 @@ export function buildRun(req: RunRequest): RunProposal {
     }
   } else if (choice === 'seuil') {
     kind = 'seuil'
-    const work = req.feeling === 'forme' ? 600 : 420
+    // Blocs les plus longs possibles (2 au minimum) sans dépasser le temps : 18 min d'échauffement et de retour.
+    const wanted = req.feeling === 'forme' ? 600 : 420
+    const work = [wanted, 420, 300].find((w) => w <= wanted && 18 + (2 * (w + 120)) / 60 <= run + 1) ?? 300
     const s = intervals(run, work, 120, 4, 'Allure tempo', 3)
     workout = s.workout
     title = `Tempo ${s.reps} × ${work / 60} min`

@@ -5,7 +5,7 @@ import { LIBRARY, MOBILITY, searchLibrary } from './library'
 describe('bibliothèque', () => {
   it('noms uniques et routines complètes', () => {
     expect(new Set(LIBRARY.map((e) => e.name)).size).toBe(LIBRARY.length)
-    expect(Object.keys(MOBILITY)).toHaveLength(4)
+    expect(Object.keys(MOBILITY)).toHaveLength(5)
   })
 
   it('recherche sans accents et par muscle', () => {

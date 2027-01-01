@@ -24,7 +24,7 @@ describe('nouveau départ', () => {
   })
   it('argent, paliers et défi', () => {
     expect(savedMoney(s, 48)).toBe(12.5)
-    const b = badges({ smokeDays: 3, sessionsDone: 0, strengthDone: 0 })
+    const b = badges({ smokeDays: 3 })
     expect(b.find((x) => x.id === 'tabac-3')!.done).toBe(true)
     expect(b.find((x) => x.id === 'tabac-7')!.left).toBe('encore 4 j')
     const c = challenge('2027-01-04', '2027-01-07', [check('2027-01-06', { cigarettes: 2 })])

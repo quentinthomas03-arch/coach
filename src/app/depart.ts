@@ -1,5 +1,5 @@
 import { db, getSetting, setSetting } from '../data/db'
-import type { MorningCheckin, PlannedSession } from '../data/types'
+import type { MorningCheckin } from '../data/types'
 import { addDays } from '../domain/dates'
 import type { AlcoolSettings } from '../domain/nouveauDepart'
 import type { TabacSettings } from '../domain/tabac'
@@ -16,18 +16,15 @@ export interface DepartData {
   tabac?: TabacSettings
   alcool?: AlcoolSettings
   checkins: MorningCheckin[]
-  sessionsDone: number
-  strengthDone: number
 }
 
 export async function loadDepart(): Promise<DepartData> {
-  const [tabac, alcool, checkins, done] = await Promise.all([
+  const [tabac, alcool, checkins] = await Promise.all([
     getTabac(),
     getAlcool(),
     db.checkins.toArray(),
-    db.sessions.where('status').equals('done').toArray(),
   ])
-  return { tabac, alcool, checkins, sessionsDone: done.length, strengthDone: done.filter((s: PlannedSession) => s.kind === 'renfo').length }
+  return { tabac, alcool, checkins }
 }
 
 /** Renfo express : 12 minutes, à faire tout de suite. Renvoie l'identifiant de la séance. */

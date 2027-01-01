@@ -26,8 +26,6 @@ export function DefiSection() {
   const list = badges({
     smokeDays: smoke ? (smoke.started ? smoke.days : 0) : undefined,
     soberDays: sober ? (sober.started ? sober.days : 0) : undefined,
-    sessionsDone: d.sessionsDone,
-    strengthDone: d.strengthDone,
   })
   return (
     <section className="space-y-3" aria-label="Nouveau départ">
@@ -50,6 +48,7 @@ export function DefiSection() {
           </div>
         </div>
       )}
+      {list.length > 0 && (
       <div className="card">
         <h2 className="display text-lg mb-2">Paliers</h2>
         <ul className="grid grid-cols-3 gap-2">
@@ -64,6 +63,7 @@ export function DefiSection() {
           ))}
         </ul>
       </div>
+      )}
       {rhr && rhr.weekly.length >= 2 && (
         <LineChart title="Ton cœur au repos depuis l’arrêt" unit="bpm" data={rhr.weekly.map((w) => ({ label: `${Number(w.weekStart.slice(8))}/${Number(w.weekStart.slice(5, 7))}`, value: w.avg }))} />
       )}

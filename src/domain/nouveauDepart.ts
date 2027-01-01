@@ -83,7 +83,7 @@ export interface Badge {
   left?: string
 }
 
-export function badges(input: { smokeDays?: number; soberDays?: number; sessionsDone: number; strengthDone: number }): Badge[] {
+export function badges(input: { smokeDays?: number; soberDays?: number }): Badge[] {
   const days = (id: string, emoji: string, label: string, have: number | undefined, need: number): Badge => ({
     id,
     emoji,
@@ -91,24 +91,12 @@ export function badges(input: { smokeDays?: number; soberDays?: number; sessions
     done: (have ?? 0) >= need,
     left: (have ?? 0) >= need ? undefined : `encore ${need - (have ?? 0)} j`,
   })
-  const count = (id: string, emoji: string, label: string, have: number, need: number): Badge => ({
-    id,
-    emoji,
-    label,
-    done: have >= need,
-    left: have >= need ? undefined : `encore ${need - have}`,
-  })
   const out: Badge[] = []
   if (input.smokeDays != null)
     out.push(
       ...[1, 3, 7, 14, 30, 90].map((n) => days(`tabac-${n}`, '🚭', `${n} j sans tabac`, input.smokeDays, n)),
     )
   if (input.soberDays != null) out.push(...[7, 14, 30].map((n) => days(`alcool-${n}`, '💧', `${n} j sans alcool`, input.soberDays, n)))
-  out.push(
-    count('seance-1', '👟', 'Première séance', input.sessionsDone, 1),
-    count('seance-10', '🏃', '10 séances', input.sessionsDone, 10),
-    count('renfo-4', '💪', '4 renfos', input.strengthDone, 4),
-  )
   return out
 }
 

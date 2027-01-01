@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { circuitResults, saveCircuitResult } from '../../app/training'
 import { bestResult, CIRCUITS, clock, intervalPhases, movesFor, type Circuit, type Intensity } from '../../domain/circuits'
 import { todayISO } from '../../domain/dates'
+import { useSearchParams } from 'react-router-dom'
 import { VoiceButton } from '../components/VoiceButton'
 import { beep, say, useElapsed, useWakeLock } from '../hooks/voice'
 import { useDbQuery } from '../useDbQuery'
@@ -9,10 +10,11 @@ import { useDbQuery } from '../useDbQuery'
 const LEVELS: [Intensity, string][] = [['doux', 'Doux'], ['normal', 'Normal'], ['dur', 'Dur']]
 
 export function Circuits() {
-  const [level, setLevel] = useState<Intensity>('doux')
-  const [open, setOpen] = useState<Circuit | null>(null)
+  const [params, setParams] = useSearchParams()
+  const [level, setLevel] = useState<Intensity>(() => LEVELS.find(([v]) => v === params.get('n'))?.[0] ?? 'doux')
+  const [open, setOpen] = useState<Circuit | null>(() => CIRCUITS.find((c) => c.id === params.get('c')) ?? null)
   const results = useDbQuery(circuitResults, [])
-  if (open) return <Runner circuit={open} level={level} onClose={() => setOpen(null)} />
+  if (open) return <Runner circuit={open} level={level} onClose={() => { setOpen(null); setParams({}, { replace: true }) }} />
   return (
     <div className="space-y-4">
       <h1 className="display text-3xl">Circuits</h1>
@@ -24,10 +26,11 @@ export function Circuits() {
           </button>
         ))}
       </div>
-      {CIRCUITS.map((c) => {
+      {[...CIRCUITS].sort((a, b) => Number(!!a.travel) - Number(!!b.travel)).map((c) => {
         const best = bestResult(results ?? [], c, level)
         return (
           <button key={c.id} className="card w-full text-left block" onClick={() => setOpen(c)}>
+            {c.travel && <p className="text-xs font-semibold">🧳 En déplacement · sans saut</p>}
             <h2 className="display text-xl">{c.name}</h2>
             <p className="text-sm">{c.blurb}</p>
             <p className="text-xs text-muted">{movesFor(c, level).map((m) => m.name).join(' · ')}</p>

@@ -36,5 +36,19 @@ export const MOBILITY: Record<string, Routine> = {
   reveil: routine('Réveil articulaire', 30, ['Cercles d’épaules', 'Cercles de bras', 'Le chat', 'Cercles de hanches debout', 'Cercles de genoux', 'Cercles de cheville', 'Mains vers les pieds']),
   'apres-course': routine('Jambes après la course', 35, ['Mollet mains au mur', 'Soléaire et tendon d’Achille', 'Ischios assis', 'Fléchisseurs de hanche à genoux', 'Quadriceps allongé sur le côté', 'Fessier, cheville sur le genou']),
   dos: routine('Dos et nuque (bureau)', 30, ['Nuque sur le côté', 'Haut du dos', 'Coudes en arrière', 'Le chat', 'Posture de l’enfant', 'Genoux à la poitrine']),
+  bureau: {
+    id: 'mobilite',
+    name: 'Pause bureau',
+    items: [
+      { name: 'Nuque : oui, non, peut-être', description: 'Lentement : menton vers la poitrine, regarde à droite et à gauche, puis incline la tête.', sec: 30 },
+      { name: 'Épaules en arrière', description: 'Grands cercles lents vers l’arrière, en soufflant.', sec: 30 },
+      { name: 'Ouverture de poitrine', description: 'Mains croisées dans le dos, éloigne-les doucement et regarde devant.', sec: 30 },
+      { name: 'Grandir vers le plafond', description: 'Mains croisées au-dessus de la tête, paumes en haut, étire-toi.', sec: 30 },
+      { name: 'Rotation du buste debout', description: 'Pieds fixes, tourne doucement les épaules d’un côté puis de l’autre.', sec: 30 },
+      { name: 'Assis-debout', description: 'Lève-toi et rassieds-toi sur ta chaise, sans les mains, à ton rythme.', sec: 45 },
+      { name: 'Montées sur pointes', description: 'Appui sur le bureau, monte sur la pointe des pieds et redescends lentement.', sec: 45 },
+      { name: 'Fléchisseur de hanche debout', description: 'Un pied en arrière, serre la fesse et avance un peu le bassin.', sec: 30, sides: true },
+    ],
+  },
   soir: routine('Détente du soir', 45, ['Posture de l’enfant', 'Un genou à la poitrine', 'Fessier, genou croisé', 'Ouverture du flanc allongé', 'Genoux à la poitrine']),
 }

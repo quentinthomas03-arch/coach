@@ -25,6 +25,8 @@ export interface Circuit {
   minutes?: number
   workSec?: number
   restSec?: number
+  /** En déplacement : sans saut ni matériel, dans une chambre d'hôtel. */
+  travel?: boolean
 }
 
 const squat: Move = { name: 'Squats', easy: 'Squats sur chaise', reps: 15 }
@@ -38,6 +40,8 @@ const bridge: Move = { name: 'Ponts fessiers', reps: 15 }
 const crunch: Move = { name: 'Relevés de buste', easy: 'Dead bug', reps: 12 }
 const plank: Move = { name: 'Planche avec touchers d’épaules', easy: 'Planche sur les genoux', reps: 10 }
 
+const wall: Move = { name: 'Chaise contre le mur (secondes)', easy: 'Chaise haute contre le mur (secondes)', reps: 30 }
+
 export const CIRCUITS: Circuit[] = [
   { id: 'reveil', name: 'Réveil', kind: 'intervalles', blurb: '12 min pour transpirer sans te cramer.', moves: [jacks, squat, pushup, bridge], rounds: 3, workSec: 30, restSec: 30 },
   { id: 'jambes', name: 'Jambes d’acier', kind: 'tours', blurb: '4 tours contre la montre : cuisses et fessiers.', moves: [squat, lunge, bridge], rounds: 4 },
@@ -45,6 +49,9 @@ export const CIRCUITS: Circuit[] = [
   { id: 'brule', name: 'Brûle-graisse', kind: 'intervalles', blurb: '40 s d’effort, 20 s de repos, 4 tours.', moves: [knees, burpee, climber, jacks], rounds: 4, workSec: 40, restSec: 20 },
   { id: 'tronc', name: 'Tronc solide', kind: 'tours', blurb: '3 tours de gainage et d’abdos.', moves: [crunch, plank, bridge, climber], rounds: 3 },
   { id: 'defi', name: 'Le défi', kind: 'tours', blurb: '5 tours complets : ton test de forme, à refaire chaque mois.', moves: [burpee, squat, pushup, lunge], rounds: 5 },
+  { id: 'chambre-flash', name: 'Chambre : dix minutes', kind: 'max', blurb: 'Le plus de tours en 10 min, sans un bruit.', moves: [squat, pushup, bridge], rounds: 0, minutes: 10, travel: true },
+  { id: 'chambre-complet', name: 'Chambre : corps complet', kind: 'intervalles', blurb: 'Environ 20 min, sans saut : les voisins ne sauront rien.', moves: [squat, pushup, lunge, bridge, plank, crunch], rounds: 4, workSec: 30, restSec: 20, travel: true },
+  { id: 'chambre-jambes', name: 'Chambre : jambes et tronc', kind: 'tours', blurb: '3 tours contre la montre.', moves: [squat, lunge, wall, crunch], rounds: 3, travel: true },
 ]
 
 const FACTOR: Record<Intensity, number> = { doux: 0.6, normal: 1, dur: 1.4 }

@@ -25,6 +25,8 @@ import { WeatherCard } from '../components/WeatherCard'
 import { NouveauDepart } from '../components/NouveauDepart'
 import { startExpressStrength } from '../../app/depart'
 import { getEvaluations } from '../../app/evaluation'
+import { getBreath } from '../../app/extras'
+import { breathDue } from '../../domain/breath'
 import { retestDue } from '../../domain/evaluation'
 import { newRecords } from '../../domain/progress'
 import { LockTag, StatusTag, WatchBadge, WorkoutSteps, sessionSummary } from '../components/SessionBits'
@@ -507,6 +509,12 @@ export function Today() {
       )}
       {!view.pause && (
         <div className="grid grid-cols-2 gap-2">
+          <Link to="/maintenant" className="btn-primary col-span-2 min-h-[56px] text-lg">
+            Je fais quoi ?
+          </Link>
+          <Link to="/routine/bureau" className="btn-secondary col-span-2">
+            🪑 Pause bureau 5 min
+          </Link>
           <Link to="/carte" className="btn-secondary px-2">
             Séance à la carte
           </Link>
@@ -522,6 +530,7 @@ export function Today() {
         </div>
       )}
       <EvaluationDue today={today} />
+      <BreathDue today={today} />
       {!view.checkin ? <CheckinCard today={today} tabacPrep={tabacAsk} /> : <ReadinessBadge view={view} />}
       {first && <Messages list={[first]} today={today} />}
       {others.length > 0 && (
@@ -578,6 +587,17 @@ export function Today() {
       </Link>
       <SundayCard />
     </div>
+  )
+}
+
+function BreathDue({ today }: { today: string }) {
+  const list = useDbQuery(getBreath, [])
+  if (!list || !breathDue(list, today)) return null
+  return (
+    <Link to="/souffle" className="card tint tint-tabac block">
+      <p className="display text-lg">Test du souffle</p>
+      <p className="text-sm text-muted">{list.length ? 'Les mêmes étages que la dernière fois : voyons le progrès.' : '3 minutes pour avoir un point de départ, à refaire chaque dimanche.'}</p>
+    </Link>
   )
 }
 

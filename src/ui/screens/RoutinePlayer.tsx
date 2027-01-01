@@ -70,8 +70,8 @@ export function RoutinePlayer() {
   if (i >= steps.length)
     return (
       <div className="space-y-4">
-        <h1 className="display text-3xl">{id === 'echauffement' ? 'Prêt à courir !' : 'Bien récupéré !'}</h1>
-        <p>{id === 'echauffement' ? 'Lance ta séance sur la montre : elle commence par l’échauffement progressif.' : 'Bois un grand verre d’eau et pense à une collation avec des protéines.'}</p>
+        <h1 className="display text-3xl">{id === 'echauffement' ? 'Prêt à courir !' : id === 'bureau' ? 'Pause faite !' : 'Bien récupéré !'}</h1>
+        <p>{id === 'echauffement' ? 'Lance ta séance sur la montre : elle commence par l’échauffement progressif.' : 'Bois un grand verre d’eau avant de reprendre.'}</p>
         <button className="btn-primary w-full" onClick={() => nav('/aujourdhui')}>
           Retour à Aujourd’hui
         </button>

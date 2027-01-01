@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useDbQuery } from '../useDbQuery'
 import { db, setSetting } from '../../data/db'
 import { getTabac, KEYS } from '../../app/config'
 import { addDays, formatLongFr, todayISO } from '../../domain/dates'
 import { MILESTONES, PREP_STEPS, TABAC_HELP, TRIGGERS, rhrTrend, tabacStatus, yearlyCost, type TabacSettings } from '../../domain/tabac'
 import { getCravings, logCraving } from '../../app/tabac'
+import { CagnotteCard } from '../components/CagnotteCard'
 import { LineChart } from '../components/Charts'
 import { Stepper } from '../components/Choice'
 import { PageTitle } from '../Layout'
@@ -126,6 +127,12 @@ export function Tabac() {
           </>
         )}
       </section>
+
+      {status?.phase === 'sans-tabac' && <CagnotteCard saved={status.moneySaved ?? 0} perDay={(s.cigsPerDayBefore / s.cigsPerPack) * s.packPrice} />}
+
+      <Link to="/souffle" className="btn-secondary w-full">
+        🫁 Test du souffle
+      </Link>
 
       {sos ? (
         <section className="card">

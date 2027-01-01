@@ -18,6 +18,8 @@ import { Tabac } from './ui/screens/Tabac'
 import { Suivi } from './ui/screens/Suivi'
 import { Nutrition } from './ui/screens/Nutrition'
 import { RoutinePlayer } from './ui/screens/RoutinePlayer'
+import { QuickPick } from './ui/screens/QuickPick'
+import { Breath } from './ui/screens/Breath'
 import { Library } from './ui/screens/Library'
 import { Circuits } from './ui/screens/Circuits'
 import { GuidedRun } from './ui/screens/GuidedRun'
@@ -72,6 +74,8 @@ export default function App() {
           <Route path="/bilan" element={<Bilan />} />
           <Route path="/evaluation" element={<Evaluation />} />
           <Route path="/carte" element={<AlaCarte />} />
+          <Route path="/maintenant" element={<QuickPick />} />
+          <Route path="/souffle" element={<Breath />} />
           <Route path="/exercices" element={<Library />} />
           <Route path="/circuits" element={<Circuits />} />
           <Route path="/guide/:id" element={<GuidedRun />} />

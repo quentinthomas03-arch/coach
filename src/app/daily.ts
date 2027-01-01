@@ -7,7 +7,7 @@ import type { LevelDecision } from '../domain/reprise'
 import { tabacStatus, type TabacStatus } from '../domain/tabac'
 import { getPlanConfig, getTabac, KEYS } from './config'
 import { getCravings } from './tabac'
-import { autoAdjustPaces } from './coaching'
+import { autoAdjustPaces, autoAdjustQuality } from './coaching'
 import { applyWeeklyReviews, dailyStale, endPause, regenerate } from './plan'
 import { maybeBuildCycleReview } from './cycle'
 import { syncToWatch, type SyncResult } from './sync'
@@ -37,6 +37,7 @@ export async function dailyRefresh(today: ISODate): Promise<{ sync?: SyncResult 
   // 1. Ce que j'ai fait (Garmin → Intervals.icu → appli), avant tout bilan.
   await importFromIntervals(today).catch(() => undefined)
   await autoAdjustPaces(today).catch(() => undefined)
+  await autoAdjustQuality(today).catch(() => undefined)
   const decisions = await applyWeeklyReviews(today)
   // Les séances passées non faites sont marquées « non faites ».
   const stale = await dailyStale(today)

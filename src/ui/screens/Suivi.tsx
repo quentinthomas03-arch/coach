@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MuscleSection } from '../components/MuscleSection'
 import { ZonesSection } from '../components/ZonesSection'
+import { ProgressTrends } from '../components/ProgressTrends'
 import { ScoresSection } from '../components/ScoresSection'
 import { useState } from 'react'
 import { db } from '../../data/db'
@@ -80,6 +81,7 @@ export function Suivi() {
         Mon évaluation et mon profil
       </Link>
       <DefiSection />
+      <ProgressTrends />
       <ScoresSection />
       <MuscleSection />
       <ZonesSection />

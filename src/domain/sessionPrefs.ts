@@ -14,6 +14,8 @@ export interface SessionPrefs {
   walk: boolean
   warmupPace?: number
   easyOffset: number
+  /** Décalage des allures rapides (s/km), réglé par le coach après les séances de qualité. */
+  qualityOffset?: number
 }
 
 export const DEFAULT_PREFS: SessionPrefs = { walk: true, easyOffset: 0 }
@@ -25,7 +27,8 @@ export function adjustPaces(sp: SessionPaces | undefined, p: SessionPrefs): Sess
   if (!sp) return sp
   const o = p.easyOffset
   const shift = ([a, b]: [number, number], d: number): [number, number] => [a + d, b + d]
-  return { ...sp, easy: shift(sp.easy, o), jog: shift(sp.jog, o) }
+  const q = p.qualityOffset ?? 0
+  return { ...sp, easy: shift(sp.easy, o), jog: shift(sp.jog, o), steady: shift(sp.steady, q), threshold: shift(sp.threshold, q), interval: shift(sp.interval, q) }
 }
 
 /**

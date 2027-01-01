@@ -1,3 +1,4 @@
+import { shortSleepWeek } from '../domain/trends'
 import type { ISODate, PlannedSession, PlanVersion } from '../data/types'
 import { db, getSetting, setSetting, type CoachDB } from '../data/db'
 import { addDays, daysBetween, mondayOf } from '../domain/dates'
@@ -57,6 +58,7 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
   let week = cfg.lastReviewedWeek ? addDays(cfg.lastReviewedWeek, 7) : firstWeek
   const decisions: LevelDecision[] = []
   const [sessions, feedback, checkins] = await Promise.all([database.sessions.toArray(), database.feedback.toArray(), database.checkins.toArray()])
+  const wellness = await database.wellness.toArray()
   let { repriseLevel, strengthLevel, mode = 'reprise', formeBaseMinutes, levelWeeks = 0 } = cfg
   let prevStrength
   while (week < currentWeek) {
@@ -66,7 +68,9 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
     run.planned = Math.min(run.planned, cfg.runsPerWeek)
     run.done = Math.min(run.done, run.planned)
     if (run.planned > 0 && mode === 'reprise') {
-      const d = nextLevel(repriseLevel, { ...run, weeksAtLevel: levelWeeks })
+      let d = nextLevel(repriseLevel, { ...run, weeksAtLevel: levelWeeks })
+      if (d.change === 'monte' && !d.completed && shortSleepWeek(wellness, week))
+        d = { level: repriseLevel, change: 'stable', reason: 'Nuits courtes cette semaine (moins de 6 h) : on consolide ce niveau avant de monter.' }
       levelWeeks = d.level === repriseLevel ? levelWeeks + 1 : 0
       repriseLevel = d.level
       decisions.push(d)
@@ -82,6 +86,10 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
       // Plafond : ce que mes créneaux permettent de courir (hors 9 min d'échauffement et d'étirements par séance).
       const maxAvail = days.filter((d) => d.available).map((d) => d.maxMinutes - 9).sort((a, b) => b - a).slice(0, cfg.runsPerWeek).reduce((a, b) => a + b, 0)
       const n = nextBaseMinutes(formeBaseMinutes ?? 120, run, weekIndexOf(cfg.startDate, week), maxAvail)
+      if (n.minutes > (formeBaseMinutes ?? 120) && shortSleepWeek(wellness, week)) {
+        n.minutes = formeBaseMinutes ?? 120
+        n.reason = 'Nuits courtes cette semaine (moins de 6 h) : volume maintenu.'
+      }
       decisions.push({ level: repriseLevel, change: n.minutes > (formeBaseMinutes ?? 120) ? 'monte' : n.minutes < (formeBaseMinutes ?? 120) ? 'baisse' : 'stable', reason: n.reason })
       formeBaseMinutes = n.minutes
     }

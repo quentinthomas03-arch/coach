@@ -1,7 +1,8 @@
 import { db, getSetting, setSetting } from '../data/db'
 import type { ISODate } from '../data/types'
 import { addDays } from '../domain/dates'
-import { easyPaceAdjustment, type EasyRun } from '../domain/autoAdjust'
+import { analyzeLaps } from '../domain/laps'
+import { easyPaceAdjustment, qualityAdjustment, type EasyRun } from '../domain/autoAdjust'
 import { hrMaxOf } from '../domain/fitness'
 import { offsetAfterFeedback } from '../domain/sessionPrefs'
 import { scoreSession, type SessionScore } from '../domain/sessionScore'
@@ -37,6 +38,28 @@ export async function recentScores(today: ISODate, count = 6): Promise<SessionSc
     .map(({ a, s, rpe }) => scoreSession(s, a, hrMax, rpe))
     .sort((x, y) => (x.date < y.date ? 1 : -1))
     .slice(0, count)
+}
+
+const QUALITY_KEY = 'pace.qualityAdjustedAt'
+const QUALITY = new Set(['seuil', 'fractionne', 'cotes'])
+
+/** Après l'import : revoit les allures rapides selon les répétitions tenues ou non. */
+export async function autoAdjustQuality(today: ISODate): Promise<boolean> {
+  const { runs } = await matchedRuns(today, 42)
+  const list = runs.flatMap(({ a, s, rpe }) => {
+    if (!QUALITY.has(s.kind) || !s.workout || !a.laps?.length) return []
+    const l = analyzeLaps(s.workout, a.laps)
+    return l.matched ? [{ date: a.date, judged: l.judged, tooSlow: l.tooSlow, rpe }] : []
+  })
+  const change = qualityAdjustment(list, await getSetting<ISODate>(QUALITY_KEY))
+  if (!change) return false
+  const prefs = await getSessionPrefs()
+  const next = Math.max(-30, Math.min(30, (prefs.qualityOffset ?? 0) + change.delta))
+  await setSetting(QUALITY_KEY, today)
+  if (next === (prefs.qualityOffset ?? 0)) return false
+  await setSetting(KEYS.prefs, { ...prefs, qualityOffset: next })
+  await setSetting(KEYS.notice, { at: today, messages: [change.reason] })
+  return true
 }
 
 /** Après l'import : ralentit ou accélère l'allure facile si 3 sorties de suite le justifient. */

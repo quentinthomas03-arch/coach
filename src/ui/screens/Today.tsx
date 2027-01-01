@@ -25,6 +25,7 @@ import { WeatherCard } from '../components/WeatherCard'
 import { NouveauDepart } from '../components/NouveauDepart'
 import { startExpressStrength } from '../../app/depart'
 import { getEvaluations } from '../../app/evaluation'
+import { AdviceCard } from '../components/AdviceCard'
 import { getBreath } from '../../app/extras'
 import { breathDue } from '../../domain/breath'
 import { retestDue } from '../../domain/evaluation'
@@ -478,7 +479,7 @@ export function Today() {
   if (!view) return null
   // Les cigarettes se notent pendant la préparation et après l'arrêt (une rechute compte).
   const tabacAsk = !!view.tabac
-  const [first, ...others] = view.messages
+  const others = view.messages.filter((m) => m.kind !== 'alerte')
   return (
     <div className="space-y-4">
       <NouveauDepart />
@@ -532,11 +533,13 @@ export function Today() {
       <EvaluationDue today={today} />
       <BreathDue today={today} />
       {!view.checkin ? <CheckinCard today={today} tabacPrep={tabacAsk} /> : <ReadinessBadge view={view} />}
-      {first && <Messages list={[first]} today={today} />}
+      <AdviceCard today={today} />
+      {/* Les alertes restent visibles ; le reste est replié pour ne pas noyer le conseil du jour. */}
+      <Messages list={view.messages.filter((m) => m.kind === 'alerte')} today={today} />
       {others.length > 0 && (
         <details>
           <summary className="text-sm font-semibold min-h-[44px] flex items-center">
-            {others.length} autre{others.length > 1 ? 's' : ''} message{others.length > 1 ? 's' : ''} du coach
+            {others.length} message{others.length > 1 ? 's' : ''} du coach
           </summary>
           <Messages list={others} today={today} />
         </details>

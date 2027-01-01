@@ -32,3 +32,23 @@ export function easyPaceAdjustment(runs: EasyRun[], since?: ISODate): { fb: 'tro
     return { fb: 'trop-lent', reason: 'Tes 3 dernières sorties faciles étaient très faciles, cardio bas : j’ai accéléré ton allure facile de 10 s/km.' }
   return undefined
 }
+
+/** Séance de qualité (seuil, fractionné, côtes) jugée tour par tour. */
+export interface QualityRun {
+  date: ISODate
+  judged: number
+  tooSlow: number
+  rpe?: number
+}
+
+/**
+ * Deux séances de qualité de suite dans le même sens : majorité d'étapes sous la cible
+ * (ou effort ≥ 9) → 5 s/km plus lent ; allures tenues avec un effort ≤ 5 → 5 s/km plus rapide.
+ */
+export function qualityAdjustment(runs: QualityRun[], since?: ISODate): { delta: 5 | -5; reason: string } | undefined {
+  const last = runs.filter((r) => (!since || r.date > since) && r.judged > 0).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-2)
+  if (last.length < 2) return undefined
+  if (last.every((r) => r.tooSlow > r.judged / 2 || (r.rpe ?? 0) >= 9)) return { delta: 5, reason: 'Tes 2 dernières séances rapides étaient trop exigeantes : j’ai ralenti leurs allures de 5 s/km.' }
+  if (last.every((r) => r.tooSlow <= r.judged * 0.2 && r.rpe != null && r.rpe <= 5)) return { delta: -5, reason: 'Tu as tenu tes 2 dernières séances rapides sans forcer : j’ai accéléré leurs allures de 5 s/km.' }
+  return undefined
+}

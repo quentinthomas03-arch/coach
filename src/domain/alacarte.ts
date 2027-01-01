@@ -59,7 +59,8 @@ const step = (label: string, sec: number, zone: number) => ({ label, durationSec
 function walkRun(minutes: number, level: number): Workout {
   const l = getLevel(level)
   const room = Math.max(5, minutes - 10) * 60
-  const reps = l.reps > 1 ? Math.max(2, Math.min(l.reps + 2, Math.floor(room / (l.runSec + l.walkSec)))) : 1
+  // Si deux répétitions ne tiennent pas, un seul bloc de course.
+  const reps = l.reps > 1 ? Math.min(l.reps + 2, Math.floor(room / (l.runSec + l.walkSec))) : 1
   const main: Block =
     reps > 1
       ? { role: 'main', repeat: reps, steps: [step('Course facile', l.runSec, 2), step('Marche', l.walkSec, 1)] }

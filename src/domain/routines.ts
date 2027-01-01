@@ -19,7 +19,7 @@ export interface RoutineItem {
 }
 
 export interface Routine {
-  id: 'echauffement' | 'etirements'
+  id: 'echauffement' | 'etirements' | 'mobilite'
   name: string
   items: RoutineItem[]
 }

@@ -21,6 +21,7 @@ export function searchLibrary(opts: { text?: string; muscle?: string; category?:
 
 function routine(name: string, sec: number, names: string[]): Routine {
   return {
+    id: 'mobilite',
     name,
     items: names.map((n) => {
       const e = LIBRARY.find((x) => x.name === n)

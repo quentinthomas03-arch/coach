@@ -513,8 +513,11 @@ export function Today() {
           <button className="btn-secondary px-2" onClick={() => startExpressStrength(today).then((id) => nav(`/renfo/${id}`))}>
             ⚡ Renfo 12 min
           </button>
-          <Link to="/circuits" className="btn-secondary col-span-2">
-            Circuits et records
+          <Link to="/circuits" className="btn-secondary px-2">
+            Circuits
+          </Link>
+          <Link to="/exercices" className="btn-secondary px-2">
+            Exercices
           </Link>
         </div>
       )}

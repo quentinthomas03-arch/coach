@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { MuscleSection } from '../components/MuscleSection'
+import { ZonesSection } from '../components/ZonesSection'
 import { ScoresSection } from '../components/ScoresSection'
 import { useState } from 'react'
 import { db } from '../../data/db'
@@ -81,6 +82,7 @@ export function Suivi() {
       <DefiSection />
       <ScoresSection />
       <MuscleSection />
+      <ZonesSection />
 
       {status.alerts.map((a) => (
         <p key={a.rule} className="rounded-card border border-danger/40 bg-danger/10 px-4 py-3 text-[15px]">

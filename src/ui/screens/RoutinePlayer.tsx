@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../data/db'
 import { routineFor, type FragileZone, type Routine } from '../../domain/routines'
 import { useDbQuery } from '../useDbQuery'
+import { MOBILITY } from '../../domain/library'
 import { say } from '../hooks/voice'
 
 interface Step {
@@ -18,14 +19,14 @@ function stepsOf(r: Routine): Step[] {
 
 /** Échauffement ou étirements guidés : enchaînement automatique avec chrono, bip et écran allumé. */
 export function RoutinePlayer() {
-  const { id } = useParams() as { id: 'echauffement' | 'etirements' }
+  const { id } = useParams() as { id: string }
   const nav = useNavigate()
   const zones = useDbQuery(async () => ((await db.profile.get('me'))?.injuries ?? []) as FragileZone[], [])
   const [i, setI] = useState(-1)
   const [left, setLeft] = useState(0)
   const [paused, setPaused] = useState(false)
   const ctx = useRef<AudioContext | null>(null)
-  const routine = zones ? routineFor(id, zones) : undefined
+  const routine = zones ? (MOBILITY[id] ?? routineFor(id === 'echauffement' ? 'echauffement' : 'etirements', zones)) : undefined
   const steps = routine ? stepsOf(routine) : []
   const beep = (f = 880) => {
     try {

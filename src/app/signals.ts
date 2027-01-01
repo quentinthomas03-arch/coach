@@ -13,15 +13,16 @@ export async function yesterdayValues(yesterday: string) {
   return dayValues(await getSignals(), yesterday)
 }
 
-const SPORT_KIND: Record<SportType, PlannedSession['kind'] | undefined> = { Run: 'course', Walk: undefined, Ride: undefined, WeightTraining: 'renfo' }
+/** La séance prévue que ce sport remplit (la marche et le vélo s'ajoutent à part). */
+const fills = (sport: SportType, s: PlannedSession) => (sport === 'Run' ? s.kind !== 'renfo' && s.kind !== 'repos' : sport === 'WeightTraining' && s.kind === 'renfo')
 
 export async function tell(h: Heard): Promise<Signal> {
   const date = todayISO()
   const signal: Signal = { ...h, date, at: new Date().toISOString() }
   if (h.kind === 'envie') await logCraving({ at: signal.at, resisted: true })
   if (h.kind === 'sport' && h.sport && h.minutes) {
-    const kind = SPORT_KIND[h.sport]
-    const planned = kind ? (await db.sessions.where('date').equals(date).toArray()).find((s) => s.kind === kind && s.status === 'planned') : undefined
+    const sport = h.sport
+    const planned = (await db.sessions.where('date').equals(date).toArray()).find((s) => s.status === 'planned' && fills(sport, s))
     if (planned) {
       signal.sessionId = planned.id
       signal.plannedMin = planned.durationMin

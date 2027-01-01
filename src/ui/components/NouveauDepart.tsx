@@ -16,15 +16,15 @@ function useNow() {
 
 function Tile({ emoji, label, c }: { emoji: string; label: string; c: Counter }) {
   return (
-    <div className="rounded-card bg-surface/85 p-3">
-      <p className="text-xs font-semibold text-muted">
-        <span aria-hidden>{emoji}</span> {c.started ? label : `${label} dans`}
-      </p>
-      <p className="display num text-3xl leading-tight">
+    <div className="border-t-[3px] border-ink pt-2">
+      <p className="poster text-5xl">
         {c.days}
-        <span className="text-base"> j </span>
+        <span className="text-2xl">j </span>
         {c.hours}
-        <span className="text-base"> h</span>
+        <span className="text-2xl">h</span>
+      </p>
+      <p className="text-sm font-bold">
+        <span aria-hidden>{emoji}</span> {c.started ? label.toLowerCase() : `${label.toLowerCase()} dans`}
       </p>
     </div>
   )
@@ -62,13 +62,13 @@ export function NouveauDepart() {
   const sinceQuit = quit ? counter(quit, now) : undefined
   const money = d.tabac && sinceQuit?.started ? savedMoney(d.tabac, sinceQuit.totalHours) : 0
   return (
-    <section className="hero rounded-card border border-line p-4 space-y-3" aria-label="Nouveau départ">
+    <section className="hero -mx-4 -mt-3 border px-4 pt-4 pb-3 space-y-3" aria-label="Nouveau départ">
       <div className="flex items-baseline justify-between">
         <h2 className="display text-xl">Nouveau départ</h2>
         {money >= 1 && <p className="num text-sm font-semibold">💶 {Math.round(money)} € gardés</p>}
       </div>
       {(smoke || sober) && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {smoke && <Tile emoji="🚭" label="Sans tabac" c={smoke} />}
           {sober && <Tile emoji="💧" label="Sans alcool" c={sober} />}
         </div>
@@ -81,7 +81,7 @@ export function NouveauDepart() {
       {editing ? (
         <AlcoolStart suggested={d.alcool?.since ?? toLocal(new Date())} onCancel={() => setEditing(false)} />
       ) : (
-        <div className="flex flex-wrap gap-x-4 text-sm underline text-muted">
+        <div className="flex flex-wrap gap-x-4 text-sm underline font-medium">
           <Link to="/tabac" className="min-h-[36px] flex items-center">
             {d.tabac ? 'Date et heure d’arrêt' : 'Arrêter de fumer'}
           </Link>

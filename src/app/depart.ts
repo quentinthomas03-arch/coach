@@ -5,6 +5,7 @@ import type { AlcoolSettings } from '../domain/nouveauDepart'
 import type { TabacSettings } from '../domain/tabac'
 import { buildStrengthSession, strengthDescription, type StrengthSession } from '../domain/strength'
 import { getEquipment, getPlanConfig, getTabac } from './config'
+import { keepOtherToday } from './evaluation'
 import { addMySession, STRENGTH_OFFSETS_KEY } from './plan'
 
 const ALCOOL_KEY = 'alcool.config'
@@ -40,6 +41,7 @@ export async function startExpressStrength(today: string): Promise<string> {
     offsets: await getSetting<Record<string, number>>(STRENGTH_OFFSETS_KEY),
     maxMinutes: 12,
   })
+  await keepOtherToday(today, 'renfo')
   const session = await addMySession(
     {
       date: today,

@@ -20,6 +20,8 @@ import { Nutrition } from './ui/screens/Nutrition'
 import { RoutinePlayer } from './ui/screens/RoutinePlayer'
 import { Notes } from './ui/screens/Notes'
 import { Bilan } from './ui/screens/Bilan'
+import { Evaluation } from './ui/screens/Evaluation'
+import { AlaCarte } from './ui/screens/AlaCarte'
 
 export default function App() {
   const [ready, setReady] = useState(false)
@@ -65,6 +67,8 @@ export default function App() {
           <Route path="/routine/:id" element={<RoutinePlayer />} />
           <Route path="/notes" element={<Notes />} />
           <Route path="/bilan" element={<Bilan />} />
+          <Route path="/evaluation" element={<Evaluation />} />
+          <Route path="/carte" element={<AlaCarte />} />
           <Route path="/nutrition" element={<Nutrition />} />
           <Route path="/suivi" element={<Suivi />} />
           <Route path="/reglages" element={<Settings />} />

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { db } from '../../data/db'
 import { addDays, mondayOf, parseISODate, todayISO } from '../../domain/dates'
@@ -72,6 +73,9 @@ export function Suivi() {
     <div className="space-y-4">
       <PageTitle sub="Tes paliers et tes 8 dernières semaines">Progrès</PageTitle>
 
+      <Link to="/evaluation" className="btn-secondary w-full mb-4">
+        Mon évaluation et mon profil
+      </Link>
       <DefiSection />
 
       {status.alerts.map((a) => (

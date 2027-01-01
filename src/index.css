@@ -3,31 +3,32 @@
 @tailwind utilities;
 
 /*
- * Design système « Coach » : couleurs blanc + vert électrique (piste A),
- * typo arrondie et titres sans majuscules (piste B).
- * Le thème clair/sombre suit automatiquement le réglage de l'iPhone.
+ * Design « Affiche sportive » : blanc, vert vif, noir, angles francs, gros titres condensés.
+ * Un seul thème (clair) : c'est le look choisi, identique de jour comme de nuit.
+ * Polices du système iPhone : rien à télécharger, marche hors ligne.
  * Valeurs RGB séparées par des espaces pour permettre l'opacité Tailwind.
  *
- * --accent      : vert électrique, pour les FONDS (boutons, sélection), texte foncé dessus.
- * --accent-ink  : vert lisible pour le TEXTE et les jauges (foncé en clair, vif en sombre).
+ * --accent      : vert vif, pour les FONDS (blocs, sélection), texte noir dessus.
+ * --accent-ink  : vert lisible pour le TEXTE et les jauges.
  */
 
 :root {
-  --bg: 247 248 245;
+  color-scheme: light;
+  --bg: 255 255 255;
   --surface: 255 255 255;
-  --surface2: 238 241 234;
-  --line: 218 222 212;
-  --ink: 14 17 12;
-  --muted: 82 90 76;
-  --accent: 196 242 50;
-  --on-accent: 14 17 12;
-  --accent-ink: 63 110 10;
+  --surface2: 243 244 239;
+  --line: 214 216 208;
+  --ink: 17 17 17;
+  --muted: 82 84 78;
+  --accent: 201 242 39;
+  --on-accent: 17 17 17;
+  --accent-ink: 66 104 0;
   --ok: 21 108 50;
   --warn: 150 68 8;
   --danger: 190 18 60;
-  /* Couleurs des univers (pour les fonds teintés et les pastilles ; le texte reste en encre). */
+  /* Couleurs des univers (pour les liserés et les pastilles ; le texte reste en encre). */
   --c-course: 101 163 13;
-  --c-renfo: 124 58 237;
+  --c-renfo: 109 40 217;
   --c-nutri: 234 88 12;
   --c-eau: 2 132 199;
   --c-tabac: 219 39 119;
@@ -38,31 +39,10 @@
   --s3: 250 204 21;
   --s4: 163 230 53;
   --s5: 74 222 128;
-  --radius-card: 20px;
-  --radius-btn: 16px;
-  --font-display: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+  --radius-card: 6px;
+  --radius-btn: 4px;
+  --font-display: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-body: system-ui, -apple-system, 'SF Pro Text', sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: 11 13 16;
-    --surface: 22 25 30;
-    --surface2: 32 36 43;
-    --line: 48 54 63;
-    --ink: 240 243 236;
-    --muted: 160 168 155;
-    --accent-ink: 196 242 50;
-    --c-course: 163 230 53;
-    --c-renfo: 167 139 250;
-    --c-nutri: 251 146 60;
-    --c-eau: 56 189 248;
-    --c-tabac: 244 114 182;
-    --c-sommeil: 129 140 248;
-    --ok: 74 222 128;
-    --warn: 251 191 36;
-    --danger: 251 113 133;
-  }
 }
 
 html,
@@ -81,17 +61,28 @@ body {
 @layer components {
   .display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 800;
+    font-stretch: condensed;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    line-height: 1.05;
+  }
+  /* Très gros chiffre ou titre d'affiche. */
+  .poster {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: condensed;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
   }
   .card {
     @apply bg-surface border border-line rounded-card p-4;
   }
-  /* Carte teintée d'un univers : fond léger + liseré coloré à gauche. */
+  /* Carte d'un univers : fond blanc, bandeau de couleur en haut. */
   .tint {
-    background: linear-gradient(135deg, rgb(var(--tint) / 0.14), rgb(var(--tint) / 0.04) 60%), rgb(var(--surface));
-    border-color: rgb(var(--tint) / 0.35);
-    box-shadow: inset 4px 0 0 rgb(var(--tint));
+    border-color: rgb(var(--ink) / 0.14);
+    box-shadow: inset 0 4px 0 rgb(var(--tint));
+    padding-top: 1.25rem;
   }
   .tint-course { --tint: var(--c-course); }
   .tint-renfo { --tint: var(--c-renfo); }
@@ -103,25 +94,26 @@ body {
     @apply min-h-[40px] px-3 rounded-full border border-line bg-surface2 text-sm;
   }
   .pill-on {
-    @apply bg-accent text-on-accent border-transparent font-semibold;
+    @apply bg-ink text-accent border-transparent font-semibold;
   }
   .chip {
     @apply inline-flex items-center justify-center w-9 h-9 rounded-full text-lg shrink-0;
     background: rgb(var(--tint) / 0.18);
   }
   .hero {
-    background: radial-gradient(120% 140% at 0% 0%, rgb(var(--accent) / 0.85), transparent 60%),
-      radial-gradient(120% 140% at 100% 100%, rgb(var(--c-eau) / 0.35), transparent 60%), rgb(var(--surface));
+    background: rgb(var(--accent));
+    color: rgb(var(--on-accent));
+    border-color: transparent;
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 min-h-[52px] px-5 rounded-btn font-semibold text-base
       active:scale-[0.98] transition-transform disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-accent text-on-accent;
+    @apply btn bg-ink text-accent uppercase tracking-wide;
   }
   .btn-secondary {
-    @apply btn bg-surface2 text-ink border border-line;
+    @apply btn bg-surface text-ink border-2 border-ink;
   }
   .field {
     @apply w-full min-h-[48px] px-3 rounded-btn bg-surface2 border border-line text-ink text-base;

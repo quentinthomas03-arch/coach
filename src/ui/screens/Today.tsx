@@ -24,6 +24,8 @@ import { Choice } from '../components/Choice'
 import { WeatherCard } from '../components/WeatherCard'
 import { NouveauDepart } from '../components/NouveauDepart'
 import { startExpressStrength } from '../../app/depart'
+import { getEvaluations } from '../../app/evaluation'
+import { retestDue } from '../../domain/evaluation'
 import { newRecords } from '../../domain/progress'
 import { LockTag, StatusTag, WatchBadge, WorkoutSteps, sessionSummary } from '../components/SessionBits'
 
@@ -499,10 +501,16 @@ export function Today() {
         </section>
       )}
       {!view.pause && (
-        <button className="btn-secondary w-full" onClick={() => startExpressStrength(today).then((id) => nav(`/renfo/${id}`))}>
-          ⚡ Renfo express (12 min)
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <Link to="/carte" className="btn-secondary px-2">
+            Séance à la carte
+          </Link>
+          <button className="btn-secondary px-2" onClick={() => startExpressStrength(today).then((id) => nav(`/renfo/${id}`))}>
+            ⚡ Renfo 12 min
+          </button>
+        </div>
       )}
+      <EvaluationDue today={today} />
       {!view.checkin ? <CheckinCard today={today} tabacPrep={tabacAsk} /> : <ReadinessBadge view={view} />}
       {first && <Messages list={[first]} today={today} />}
       {others.length > 0 && (
@@ -559,6 +567,18 @@ export function Today() {
       </Link>
       <SundayCard />
     </div>
+  )
+}
+
+/** Premiers tests, puis rappel toutes les 6 semaines. */
+function EvaluationDue({ today }: { today: string }) {
+  const evals = useDbQuery(() => getEvaluations(), [])
+  if (!evals || !retestDue(evals.at(-1), today)) return null
+  return (
+    <Link to="/evaluation" className="card tint tint-course block">
+      <p className="display text-lg">{evals.length ? 'C’est l’heure de refaire tes tests' : 'Fais ton évaluation'}</p>
+      <p className="text-sm text-muted">10 minutes pour que le coach travaille à ton niveau.</p>
+    </Link>
   )
 }
 

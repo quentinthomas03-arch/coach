@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../data/db'
@@ -8,38 +8,8 @@ import { todayISO } from '../../domain/dates'
 import { formatPrescription } from '../../domain/strength'
 import { buildSteps } from '../../domain/strengthSteps'
 import { ExerciseFigure } from '../components/ExerciseFigure'
-
-/** Petit bip (Web Audio) ; l'iPhone doit ne pas être en mode silencieux. */
-function useBeep() {
-  const ctx = useRef<AudioContext | null>(null)
-  return (freq = 880, ms = 180) => {
-    try {
-      ctx.current ??= new AudioContext()
-      const o = ctx.current.createOscillator()
-      const g = ctx.current.createGain()
-      o.frequency.value = freq
-      o.connect(g)
-      g.connect(ctx.current.destination)
-      o.start()
-      g.gain.setValueAtTime(0.3, ctx.current.currentTime)
-      o.stop(ctx.current.currentTime + ms / 1000)
-    } catch {
-      /* son indisponible */
-    }
-  }
-}
-
-/** Garde l'écran allumé pendant la séance (iOS 16.4+). */
-function useWakeLock() {
-  useEffect(() => {
-    let lock: { release: () => Promise<void> } | undefined
-    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }
-    nav.wakeLock?.request('screen').then((l) => (lock = l)).catch(() => undefined)
-    return () => {
-      lock?.release().catch(() => undefined)
-    }
-  }, [])
-}
+import { VoiceButton } from '../components/VoiceButton'
+import { beep, say, useWakeLock } from '../hooks/voice'
 
 export function StrengthPlayer() {
   const { id } = useParams()
@@ -50,7 +20,6 @@ export function StrengthPlayer() {
   const [running, setRunning] = useState(false)
   const [finished, setFinished] = useState(false)
   const [exFb, setExFb] = useState<Record<string, ExerciseFeedback>>({})
-  const beep = useBeep()
   useWakeLock()
 
   const steps = session?.strength ? buildSteps(session.strength.items) : []
@@ -69,6 +38,16 @@ export function StrengthPlayer() {
     const t = setTimeout(() => setLeft((l) => (l == null ? l : l - 1)), 1000)
     return () => clearTimeout(t)
   }, [running, left]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Annonce vocale de chaque étape.
+  useEffect(() => {
+    if (!step) return
+    if (step.type === 'rest') say(`Repos, ${step.sec} secondes. Ensuite : ${step.next}`)
+    else {
+      const it = session?.strength?.items[step.itemIndex]
+      if (it) say(`${it.name}. Série ${step.set}. ${step.sec ? `${step.sec} secondes` : `${step.reps} répétitions`}${step.side ? `, côté ${step.side}` : ''}`)
+    }
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Les repos démarrent tout seuls.
   useEffect(() => {
@@ -136,6 +115,9 @@ export function StrengthPlayer() {
     <div className="space-y-4">
       <div className="h-2 rounded-full bg-surface2 overflow-hidden" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Avancement">
         <div className="h-full bg-accent-ink" style={{ width: `${progress * 100}%` }} />
+      </div>
+      <div className="text-right">
+        <VoiceButton />
       </div>
 
       {i === -1 ? (

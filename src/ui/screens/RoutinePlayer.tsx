@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../data/db'
 import { routineFor, type FragileZone, type Routine } from '../../domain/routines'
 import { useDbQuery } from '../useDbQuery'
+import { say } from '../hooks/voice'
 
 interface Step {
   name: string
@@ -57,6 +58,11 @@ export function RoutinePlayer() {
     const t = setTimeout(() => setLeft(left - 1), 1000)
     return () => clearTimeout(t)
   }, [i, left, paused]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const s = steps[i]
+    if (s) say(`${s.name}${s.side ? `, ${s.side}` : ''}`)
+  }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!routine) return null
   const total = Math.round(steps.reduce((a, s) => a + s.sec, 0) / 60)

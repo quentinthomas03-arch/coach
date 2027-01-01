@@ -288,6 +288,11 @@ function SessionCard({ s, view }: { s: PlannedSession; view: TodayView }) {
               <button className="btn-primary col-span-2" onClick={() => nav('/routine/echauffement')}>
                 Échauffement guidé (4 min)
               </button>
+              {s.workout && (
+                <button className="btn-secondary col-span-2" onClick={() => nav(`/guide/${s.id}`)}>
+                  🔊 Me guider avec le téléphone
+                </button>
+              )}
               <button className="btn-secondary col-span-2" onClick={() => setRpe(true)}>
                 C’est fait
               </button>
@@ -508,6 +513,9 @@ export function Today() {
           <button className="btn-secondary px-2" onClick={() => startExpressStrength(today).then((id) => nav(`/renfo/${id}`))}>
             ⚡ Renfo 12 min
           </button>
+          <Link to="/circuits" className="btn-secondary col-span-2">
+            Circuits et records
+          </Link>
         </div>
       )}
       <EvaluationDue today={today} />

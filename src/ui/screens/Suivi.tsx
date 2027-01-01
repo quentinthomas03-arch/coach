@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ScoresSection } from '../components/ScoresSection'
 import { useState } from 'react'
 import { db } from '../../data/db'
 import { addDays, mondayOf, parseISODate, todayISO } from '../../domain/dates'
@@ -77,6 +78,7 @@ export function Suivi() {
         Mon évaluation et mon profil
       </Link>
       <DefiSection />
+      <ScoresSection />
 
       {status.alerts.map((a) => (
         <p key={a.rule} className="rounded-card border border-danger/40 bg-danger/10 px-4 py-3 text-[15px]">

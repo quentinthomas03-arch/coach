@@ -8,6 +8,7 @@ import { estimateDurationSec, scaleWorkout, toIntervalsText } from './workout'
  * Score sur 100 (repère, pas une mesure médicale) :
  *   forme physique 35 %, sommeil 20 %, moral 15 %, charge de travail 15 %, vie perso 15 %.
  *   Sans donnée de sommeil, son poids est réparti sur les autres.
+ * Variabilité cardiaque 15 % sous ma moyenne → −10.
  * Ajustements : FC de repos ≥ 5 bpm au-dessus de ta moyenne → −10 ; alcool 1-2 verres → −5, 3+ → −15.
  * Réponses 1-5 converties en 0 / 30 / 60 / 85 / 100 : « 3 » est un jour normal.
  * Seuils : ≥ 55 vert, 35-54 orange, < 35 rouge. Toute douleur modérée ou forte → rouge.
@@ -36,6 +37,8 @@ export function sleepScore(hours: number): number {
 export interface PersonalContext {
   /** Sommeil moyen des 2 dernières semaines (h). */
   sleepBaseline?: number
+  /** Variabilité cardiaque moyenne des 2 dernières semaines (ms). */
+  hrvBaseline?: number
   /** Heures de récupération restantes après la dernière séance. */
   recoveryLeftH?: number
 }
@@ -61,6 +64,11 @@ export function computeReadiness(c: MorningCheckin, w?: Wellness, restingHrBasel
   if (w?.restingHr != null && restingHrBaseline != null && w.restingHr - restingHrBaseline >= 5) {
     score -= 10
     reasons.push(`FC de repos élevée (${w.restingHr} bpm, ta moyenne : ${Math.round(restingHrBaseline)}).`)
+  }
+  // Variabilité cardiaque nocturne nettement sous ta moyenne : récupération incomplète.
+  if (w?.hrv != null && ctx.hrvBaseline != null && w.hrv < ctx.hrvBaseline * 0.85) {
+    score -= 10
+    reasons.push(`Variabilité cardiaque basse (${Math.round(w.hrv)} ms, ta moyenne : ${Math.round(ctx.hrvBaseline)}).`)
   }
   // Par rapport à TA normale (comme Whoop / Oura), pas à un seuil générique.
   if (w?.sleepHours != null && ctx.sleepBaseline != null && w.sleepHours < ctx.sleepBaseline - 1) {

@@ -7,6 +7,7 @@ import type { LevelDecision } from '../domain/reprise'
 import { tabacStatus, type TabacStatus } from '../domain/tabac'
 import { getPlanConfig, getTabac, KEYS } from './config'
 import { getCravings } from './tabac'
+import { autoAdjustPaces } from './coaching'
 import { applyWeeklyReviews, dailyStale, endPause, regenerate } from './plan'
 import { maybeBuildCycleReview } from './cycle'
 import { syncToWatch, type SyncResult } from './sync'
@@ -35,6 +36,7 @@ export async function dailyRefresh(today: ISODate): Promise<{ sync?: SyncResult 
   if (cfg0.pause?.until && cfg0.pause.until < today) await endPause(today)
   // 1. Ce que j'ai fait (Garmin → Intervals.icu → appli), avant tout bilan.
   await importFromIntervals(today).catch(() => undefined)
+  await autoAdjustPaces(today).catch(() => undefined)
   const decisions = await applyWeeklyReviews(today)
   // Les séances passées non faites sont marquées « non faites ».
   const stale = await dailyStale(today)
@@ -95,8 +97,10 @@ export async function loadToday(today: ISODate): Promise<TodayView> {
   )
   const sleeps = wellness30.filter((w) => w.date < today && w.date >= addDays(today, -14)).map((w) => w.sleepHours).filter((x): x is number => x != null)
   const sleepBaseline = sleeps.length >= 5 ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : undefined
+  const hrvs = wellness30.filter((w) => w.date < today && w.date >= addDays(today, -14)).map((w) => w.hrv).filter((x): x is number => x != null)
+  const hrvBaseline = hrvs.length >= 5 ? hrvs.reduce((a, b) => a + b, 0) / hrvs.length : undefined
   const readiness = checkin
-    ? computeReadiness(checkin, wellnessToday, rhr.length >= 5 ? rhr.reduce((a, b) => a + b, 0) / rhr.length : undefined, { sleepBaseline, recoveryLeftH })
+    ? computeReadiness(checkin, wellnessToday, rhr.length >= 5 ? rhr.reduce((a, b) => a + b, 0) / rhr.length : undefined, { sleepBaseline, hrvBaseline, recoveryLeftH })
     : undefined
   const todaySessions = sessions.filter((s) => s.date === today && s.status !== 'skipped').sort((a, b) => (a.kind === 'renfo' ? 1 : b.kind === 'renfo' ? -1 : 0))
   const dismissed = (await getSetting<string[]>(`${KEYS.dismissedProposal}.${today}`)) ?? []

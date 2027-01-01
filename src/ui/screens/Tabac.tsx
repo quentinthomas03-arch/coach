@@ -1,3 +1,5 @@
+import { getSignals } from '../../app/signals'
+import { cigaretteLogs } from '../../domain/signals'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useDbQuery } from '../useDbQuery'
@@ -78,7 +80,7 @@ export function Tabac() {
   const [edit, setEdit] = useState(false)
   const data = useDbQuery(async () => {
     const s = await getTabac()
-    const logs = (await db.checkins.toArray()).filter((c) => c.cigarettes != null).map((c) => ({ date: addDays(c.date, -1), count: c.cigarettes! }))
+    const logs = cigaretteLogs(await db.checkins.toArray(), await getSignals())
     const well = s ? await db.wellness.where('date').between(addDays(s.quitDate, -14), today, true, true).toArray() : []
     return { s, status: s ? tabacStatus(s, logs, today, await getCravings()) : undefined, rhr: s ? rhrTrend(well, s.quitDate, today) : undefined }
   }, [today])

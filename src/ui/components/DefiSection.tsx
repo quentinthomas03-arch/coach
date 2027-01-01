@@ -1,3 +1,5 @@
+import { restartFrom, overlayCheckins } from '../../domain/signals'
+import { parseLocal } from '../../domain/nouveauDepart'
 import { useDbQuery } from '../useDbQuery'
 import { loadDepart } from '../../app/depart'
 import { badges, challenge, counter, smokeFreeStart, soberStart } from '../../domain/nouveauDepart'
@@ -17,12 +19,12 @@ export function DefiSection() {
   if (!data) return null
   const { d, rhr } = data
   const now = new Date()
-  const smoke = d.tabac ? counter(smokeFreeStart(d.tabac, d.checkins), now) : undefined
-  const sober = d.alcool ? counter(soberStart(d.alcool, d.checkins), now) : undefined
+  const smoke = d.tabac ? counter(restartFrom(smokeFreeStart(d.tabac, d.checkins), d.signals, 'fume', parseLocal(`${d.tabac.quitDate}T${d.tabac.quitTime ?? '00:00'}`)), now) : undefined
+  const sober = d.alcool ? counter(restartFrom(soberStart(d.alcool, d.checkins), d.signals, 'boit', parseLocal(d.alcool.since)), now) : undefined
   // Le défi démarre au premier jour entier après le dernier des deux départs prévus.
   const starts = [d.tabac?.quitDate, d.alcool?.since.slice(0, 10)].filter((x): x is string => !!x).sort()
   const start = starts.length ? addDays(starts[starts.length - 1], 1) : undefined
-  const days = start ? challenge(start, today, d.checkins) : []
+  const days = start ? challenge(start, today, overlayCheckins(d.checkins, d.signals)) : []
   const list = badges({
     smokeDays: smoke ? (smoke.started ? smoke.days : 0) : undefined,
     soberDays: sober ? (sober.started ? sober.days : 0) : undefined,

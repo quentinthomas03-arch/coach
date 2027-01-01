@@ -1,3 +1,5 @@
+import { getSignals } from './signals'
+import { cigaretteLogs } from '../domain/signals'
 import type { ISODate } from '../data/types'
 import { db, type CoachDB } from '../data/db'
 import { addDays } from '../domain/dates'
@@ -19,7 +21,7 @@ async function trophyList(today: ISODate, database: CoachDB) {
     getCravings(database),
     database.checkins.toArray(),
   ])
-  const logs = checkins.filter((c) => c.cigarettes != null).map((c) => ({ date: addDays(c.date, -1), count: c.cigarettes! }))
+  const logs = cigaretteLogs(checkins, await getSignals(database))
   const st = tabacCfg ? tabacStatus(tabacCfg, logs, today, cravings) : undefined
   return {
     acts,

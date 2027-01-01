@@ -1,3 +1,5 @@
+import { getSignals } from './signals'
+import { cigaretteLogs } from '../domain/signals'
 import type { ISODate } from '../data/types'
 import { db } from '../data/db'
 import { addDays } from '../domain/dates'
@@ -25,7 +27,7 @@ export async function buildWeeklyReview(monday: ISODate, today?: ISODate): Promi
   for (let i = 0; i < 7; i++) waterMl.push((await nutritionDay(addDays(monday, i))).waterMl)
   let tabacLine: string | undefined
   if (tabacCfg) {
-    const logs = (await db.checkins.toArray()).filter((c) => c.cigarettes != null).map((c) => ({ date: addDays(c.date, -1), count: c.cigarettes! }))
+    const logs = cigaretteLogs(await db.checkins.toArray(), await getSignals())
     const st = tabacStatus(tabacCfg, logs, addDays(end, -1))
     tabacLine = st.phase === 'preparation' ? `Tabac : J−${st.daysUntilQuit} avant l’arrêt.` : `Tabac : ${st.daysSmokeFree} jour(s) sans fumer, ${Math.round(st.moneySaved ?? 0)} € économisés.`
   }

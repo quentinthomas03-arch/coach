@@ -1,3 +1,4 @@
+import { restartFrom } from '../../domain/signals'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDbQuery } from '../useDbQuery'
@@ -56,8 +57,8 @@ export function NouveauDepart() {
   const [editing, setEditing] = useState(false)
   const d = useDbQuery(() => loadDepart(), [])
   if (!d) return null
-  const smoke = d.tabac ? counter(smokeFreeStart(d.tabac, d.checkins), now) : undefined
-  const sober = d.alcool ? counter(soberStart(d.alcool, d.checkins), now) : undefined
+  const smoke = d.tabac ? counter(restartFrom(smokeFreeStart(d.tabac, d.checkins), d.signals, 'fume', parseLocal(`${d.tabac.quitDate}T${d.tabac.quitTime ?? '00:00'}`)), now) : undefined
+  const sober = d.alcool ? counter(restartFrom(soberStart(d.alcool, d.checkins), d.signals, 'boit', parseLocal(d.alcool.since)), now) : undefined
   const quit = d.tabac ? parseLocal(`${d.tabac.quitDate}T${d.tabac.quitTime ?? '00:00'}`) : undefined
   const sinceQuit = quit ? counter(quit, now) : undefined
   const money = d.tabac && sinceQuit?.started ? savedMoney(d.tabac, sinceQuit.totalHours) : 0

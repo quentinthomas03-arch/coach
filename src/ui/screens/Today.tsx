@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDbQuery } from '../useDbQuery'
 import { Link, useNavigate } from 'react-router-dom'
 import type { MorningCheckin, PlannedSession } from '../../data/types'
@@ -26,6 +26,8 @@ import { NouveauDepart } from '../components/NouveauDepart'
 import { startExpressStrength } from '../../app/depart'
 import { getEvaluations } from '../../app/evaluation'
 import { AdviceCard } from '../components/AdviceCard'
+import { TellCoach } from '../components/TellCoach'
+import { yesterdayValues } from '../../app/signals'
 import { getBreath } from '../../app/extras'
 import { breathDue } from '../../domain/breath'
 import { retestDue } from '../../domain/evaluation'
@@ -81,6 +83,11 @@ function CheckinCard({ today, initial, tabacPrep }: { today: string; initial?: M
   const [pain, setPain] = useState(!!initial?.douleur)
   const [open, setOpen] = useState(!initial)
   const [full, setFull] = useState(!!initial)
+  // Ce que j'ai dit au coach hier est déjà rempli.
+  useEffect(() => {
+    if (initial) return
+    yesterdayValues(addDays(today, -1)).then((v) => setC((cur) => ({ ...cur, alcool: cur.alcool ?? v.alcool, cigarettes: cur.cigarettes ?? v.cigarettes })))
+  }, [today, initial])
   const ready = c.physique && c.moral && c.travail && c.viePerso && (!pain || (c.douleur?.zone && c.douleur.intensite))
   const save = async () => {
     await db.checkins.put({ ...(c as MorningCheckin), douleur: pain ? c.douleur : undefined, date: today, at: new Date().toISOString() })
@@ -508,6 +515,7 @@ export function Today() {
           <p className="text-muted text-sm mt-1">Récupérer fait partie de l’entraînement. Une marche tranquille est toujours une bonne idée.</p>
         </section>
       )}
+      <TellCoach view={view} />
       <AdviceCard today={today} />
       {!view.pause && (
         <div className="space-y-2">

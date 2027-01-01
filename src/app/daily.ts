@@ -1,3 +1,5 @@
+import { getSignals } from './signals'
+import { cigaretteLogs } from '../domain/signals'
 import type { ISODate, MorningCheckin, PlannedSession, Wellness } from '../data/types'
 import { db, getSetting, setSetting } from '../data/db'
 import { addDays } from '../domain/dates'
@@ -112,7 +114,7 @@ export async function loadToday(today: ISODate): Promise<TodayView> {
         .filter((p) => p.change !== 'aucun')
     : []
   const tabacCfg = await getTabac()
-  const logs = (await db.checkins.toArray()).filter((c) => c.cigarettes != null).map((c) => ({ date: addDays(c.date, -1), count: c.cigarettes! }))
+  const logs = cigaretteLogs(await db.checkins.toArray(), await getSignals())
   const tabac = tabacCfg ? tabacStatus(tabacCfg, logs, today, await getCravings()) : undefined
   const last = await getSetting<{ at: ISODate; decisions: LevelDecision[] }>(KEYS.lastDecisions)
   const levelDecision = last && last.at >= addDays(today, -2) ? last.decisions[last.decisions.length - 1] : undefined

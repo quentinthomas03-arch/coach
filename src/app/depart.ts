@@ -6,6 +6,8 @@ import type { TabacSettings } from '../domain/tabac'
 import { buildStrengthSession, strengthDescription, type StrengthSession } from '../domain/strength'
 import { getEquipment, getPlanConfig, getTabac } from './config'
 import { keepOtherToday } from './evaluation'
+import { getSignals } from './signals'
+import type { Signal } from '../domain/signals'
 import { addMySession, STRENGTH_OFFSETS_KEY } from './plan'
 
 const ALCOOL_KEY = 'alcool.config'
@@ -17,15 +19,12 @@ export interface DepartData {
   tabac?: TabacSettings
   alcool?: AlcoolSettings
   checkins: MorningCheckin[]
+  signals: Signal[]
 }
 
 export async function loadDepart(): Promise<DepartData> {
-  const [tabac, alcool, checkins] = await Promise.all([
-    getTabac(),
-    getAlcool(),
-    db.checkins.toArray(),
-  ])
-  return { tabac, alcool, checkins }
+  const [tabac, alcool, checkins, signals] = await Promise.all([getTabac(), getAlcool(), db.checkins.toArray(), getSignals()])
+  return { tabac, alcool, checkins, signals }
 }
 
 /** Renfo express : 12 minutes, à faire tout de suite. Renvoie l'identifiant de la séance. */

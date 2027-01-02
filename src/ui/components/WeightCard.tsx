@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { startFiveKilos, weightGoal } from '../../app/weightGoal'
 import { Link } from 'react-router-dom'
 import { db, getSetting, setSetting } from '../../data/db'
 import { todayISO } from '../../domain/dates'
@@ -13,7 +14,7 @@ export function WeightCard() {
   const today = todayISO()
   const d = useDbQuery(async () => {
     const [list, profile, careful] = await Promise.all([db.bodyMetrics.orderBy('date').toArray(), db.profile.get('me'), getSetting<boolean>(CAREFUL_KEY)])
-    return { list: list.filter((m) => m.weightKg), profile, careful: !!careful }
+    return { list: list.filter((m) => m.weightKg), profile, careful: !!careful, goal: await weightGoal() }
   }, [])
   const [kg, setKg] = useState<number>()
   const [msg, setMsg] = useState('')
@@ -34,6 +35,26 @@ export function WeightCard() {
       </button>
       {msg && <p role="status" className="text-sm text-ok">{msg}</p>}
       <LineChart title="Tendance" unit="kg" data={d.list.slice(-12).map((m) => ({ label: m.date.split('-').reverse().slice(0, 2).join('/'), value: m.weightKg! }))} />
+      {d.goal ? (
+        <div>
+          <p className="font-semibold">
+            Objectif : {d.goal.target} kg{d.goal.date ? ` au ${d.goal.date.split('-').reverse().slice(0, 2).join('/')}` : ''}
+          </p>
+          <progress className="w-full" max={d.goal.start.kg - d.goal.target} value={Math.max(0, d.goal.start.kg - (d.list.at(-1)?.weightKg ?? d.goal.start.kg))} aria-label="Avancement de l’objectif de poids" />
+          <p className="text-sm text-muted">Environ 0,6 kg par semaine. Arrêter de fumer peut faire prendre un peu : si ça ralentit, on ne lâche rien sur le tabac.</p>
+        </div>
+      ) : (
+        <button
+          className="btn-secondary w-full"
+          onClick={async () => {
+            await db.bodyMetrics.put({ ...(await db.bodyMetrics.get(today)), date: today, weightKg: value })
+            const warn = await startFiveKilos(value, today, d.profile?.heightCm)
+            setMsg(warn.length ? warn.join(' ') : 'Objectif réglé : les repas proposés suivent.')
+          }}
+        >
+          🎯 Perdre 5 kg en 2 mois (depuis {value} kg)
+        </button>
+      )}
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" className="mt-1 w-5 h-5" checked={d.careful} onChange={(e) => setSetting(CAREFUL_KEY, e.target.checked)} />
         <span>

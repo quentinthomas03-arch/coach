@@ -6,6 +6,7 @@ import { addDays, todayISO } from '../../domain/dates'
 import { parseLocal, smokeFreeStart, soberStart } from '../../domain/nouveauDepart'
 import { restartFrom } from '../../domain/signals'
 import { healthTiles } from '../../domain/health'
+import { BodyVisual } from '../components/BodyVisual'
 import { WeightCard } from '../components/WeightCard'
 import { NouveauDepart } from '../components/NouveauDepart'
 import { StatTile } from '../components/Charts'
@@ -47,6 +48,7 @@ export function Health() {
         <p className="card text-sm text-muted">Sommeil, cœur au repos et poids s’afficheront ici dès que ta montre ou tes saisies les auront donnés.</p>
       )}
       <WeightCard />
+      <BodyVisual />
       <ReadinessBadge view={view} />
       <CheckinCard key={view.checkin?.at ?? 'new'} today={today} initial={view.checkin} tabacPrep={!!view.tabac} />
       <NouveauDepart />

@@ -64,6 +64,7 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
   const myWeek = await getSetting<string>('level.manualWeek', database)
   let { repriseLevel, strengthLevel, mode = 'reprise', formeBaseMinutes, levelWeeks = 0 } = cfg
   let prevStrength
+  const careful = !!(await getSetting<boolean>('body.careful', database))
   while (week < currentWeek) {
     const run = reviewWeek(week, sessions, feedback, checkins, 'course')
     const str = reviewWeek(week, sessions, feedback, checkins, 'renfo')
@@ -75,6 +76,8 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
     run.pain ||= signals.some((s) => s.kind === 'douleur' && s.date >= week && s.date < end)
     if (run.planned > 0 && mode === 'reprise') {
       let d = nextLevel(repriseLevel, { ...run, weeksAtLevel: levelWeeks })
+      // Reprise prudente (prise de poids) : jamais deux niveaux d'un coup.
+      if (careful && d.level > repriseLevel + 1) d = { level: repriseLevel + 1, change: 'monte', reason: 'Semaine très facile : un niveau de plus, sans en sauter (reprise prudente).' }
       if (d.change === 'monte' && !d.completed && shortSleepWeek(wellness, week))
         d = { level: repriseLevel, change: 'stable', reason: 'Nuits courtes cette semaine (moins de 6 h) : on consolide ce niveau avant de monter.' }
       if (d.change === 'monte' && !d.completed && week === myWeek)

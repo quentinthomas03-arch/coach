@@ -38,6 +38,7 @@ export function TellCoach({ view }: { view: TodayView }) {
   const [pick, setPick] = useState<'douleur' | 'sport'>()
   const [sport, setSport] = useState<SportType>('Walk')
   const [lost, setLost] = useState(false)
+  const [open, setOpen] = useState(false)
   const all = useDbQuery(() => getSignals(), [])
   if (!all) return null
   const mine = all.filter((s) => s.date === view.today)
@@ -76,6 +77,13 @@ export function TellCoach({ view }: { view: TodayView }) {
     ['🥱 Crevé', () => send({ kind: 'creve' })],
     ['🤕 J’ai mal', () => setPick(pick === 'douleur' ? undefined : 'douleur')],
   ]
+
+  if (!open && !proposals.length)
+    return (
+      <button className="btn-primary w-full min-h-[56px] text-lg" onClick={() => setOpen(true)}>
+        💬 Dis-le à ton coach
+      </button>
+    )
 
   return (
     <section className="card space-y-3" aria-label="Dis-le à ton coach">

@@ -14,6 +14,7 @@ import { Choice } from '../components/Choice'
 import { LockTag, StatusTag, WatchBadge, WorkoutSteps, sessionSummary } from '../components/SessionBits'
 import { DAY_NAMES, WeekEditor } from '../components/WeekEditor'
 import { PageTitle } from '../Layout'
+import { RouteCard } from '../components/RouteCard'
 import { LevelCard } from '../components/LevelCard'
 import { CalendarCard } from '../components/CalendarCard'
 
@@ -223,6 +224,7 @@ export function Week() {
   return (
     <div className="space-y-4">
       <PageTitle>Semaine</PageTitle>
+      <RouteCard today={todayISO()} />
       <div className="grid grid-cols-2 gap-2">
         <button className={offset === 0 ? 'btn-primary' : 'btn-secondary'} onClick={() => setOffset(0)}>
           Cette semaine

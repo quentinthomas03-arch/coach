@@ -27,6 +27,8 @@ import { startExpressStrength } from '../../app/depart'
 import { getEvaluations } from '../../app/evaluation'
 import { AdviceCard } from '../components/AdviceCard'
 import { FrequencyCard } from '../components/FrequencyCard'
+import { Debrief } from '../components/Debrief'
+import { ChallengeCard } from '../components/ChallengeCard'
 import { TellCoach } from '../components/TellCoach'
 import { yesterdayValues } from '../../app/signals'
 import { getBreath } from '../../app/extras'
@@ -490,7 +492,6 @@ export function Today() {
   const others = view.messages.filter((m) => m.kind !== 'alerte')
   return (
     <div className="space-y-4">
-      <NouveauDepart />
       <header className="px-1">
         <p className="text-sm font-medium first-letter:uppercase text-muted">
           {greeting()} · {formatLongFr(today)}
@@ -516,9 +517,33 @@ export function Today() {
           <p className="text-muted text-sm mt-1">Récupérer fait partie de l’entraînement. Une marche tranquille est toujours une bonne idée.</p>
         </section>
       )}
-      <FrequencyCard today={today} />
+      <Debrief today={today} />
+      {view.awaitingRpe.map((a) => (
+        <section key={a.id} className="card" aria-label="Séance détectée">
+          <p className="text-sm text-muted">Séance détectée sur ta montre</p>
+          <p className="font-semibold">{activityLabel(a)}</p>
+          <p className="text-sm font-medium mt-2 mb-1.5">C’était dur comment ? (1 = très facile, 10 = à bloc)</p>
+          <div className="grid grid-cols-5 gap-1.5">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+              <button key={n} className="h-11 rounded-btn bg-surface2 border border-line num font-semibold" onClick={() => saveActivityRpe(a.id, n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+      <Results today={today} />
+      {!view.checkin && <CheckinCard today={today} tabacPrep={tabacAsk} />}
+      <Messages list={view.messages.filter((m) => m.kind === 'alerte')} today={today} />
       <TellCoach view={view} />
+      <FrequencyCard today={today} />
+      <ChallengeCard today={today} />
+      <NouveauDepart />
+      <details>
+        <summary className="text-sm font-semibold min-h-[48px] flex items-center">Le reste de ma journée</summary>
+        <div className="space-y-4">
       <AdviceCard today={today} />
+      {view.checkin && <ReadinessBadge view={view} />}
       {!view.pause && (
         <div className="space-y-2">
           <Link to="/maintenant" className="btn-primary w-full min-h-[56px] text-lg">
@@ -548,9 +573,7 @@ export function Today() {
       )}
       <EvaluationDue today={today} />
       <BreathDue today={today} />
-      {!view.checkin ? <CheckinCard today={today} tabacPrep={tabacAsk} /> : <ReadinessBadge view={view} />}
       {/* Les alertes restent visibles ; le reste est replié pour ne pas noyer le conseil du jour. */}
-      <Messages list={view.messages.filter((m) => m.kind === 'alerte')} today={today} />
       {others.length > 0 && (
         <details>
           <summary className="text-sm font-semibold min-h-[44px] flex items-center">
@@ -562,21 +585,6 @@ export function Today() {
       {!view.pause && <WeatherCard today={today} />}
       <RaceSoon today={today} />
       <NewRecords today={today} />
-      <Results today={today} />
-      {view.awaitingRpe.map((a) => (
-        <section key={a.id} className="card" aria-label="Séance détectée">
-          <p className="text-sm text-muted">Séance détectée sur ta montre</p>
-          <p className="font-semibold">{activityLabel(a)}</p>
-          <p className="text-sm font-medium mt-2 mb-1.5">C’était dur comment ? (1 = très facile, 10 = à bloc)</p>
-          <div className="grid grid-cols-5 gap-1.5">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-              <button key={n} className="h-11 rounded-btn bg-surface2 border border-line num font-semibold" onClick={() => saveActivityRpe(a.id, n)}>
-                {n}
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
       <TodayRings view={view} />
       <NutritionCard today={today} />
       {view.tomorrow.length > 0 && (
@@ -604,6 +612,8 @@ export function Today() {
         + Une note pour le coach
       </Link>
       <SundayCard />
+        </div>
+      </details>
     </div>
   )
 }

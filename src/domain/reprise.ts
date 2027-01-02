@@ -151,6 +151,10 @@ export function nextLevel(current: number, review: WeekReview): LevelDecision {
   if (cur >= MAX_REPRISE_LEVEL) {
     return { level: cur, change: 'stable', reason: 'Reprise terminée : 30 min de course continue validées. Place à la Forme continue !', completed: true }
   }
+  // Semaine complète et très facile : le corps est en avance, on saute un cran.
+  if (review.done >= review.planned && review.avgRpe != null && review.avgRpe <= 3 && cur + 2 <= MAX_REPRISE_LEVEL) {
+    return { level: cur + 2, change: 'monte', reason: 'Semaine complète et très facile : tu sautes un niveau.' }
+  }
   return {
     level: cur + 1,
     change: 'monte',

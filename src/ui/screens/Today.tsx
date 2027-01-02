@@ -416,12 +416,6 @@ export function NutritionCard({ today }: { today: string }) {
   )
 }
 
-const STATUS_LABEL = { productif: '📈 Productif', maintien: '➡️ Maintien', surcharge: '⚠️ Surcharge', recuperation: '🔋 Récupération', desentrainement: '📉 Désentraînement', demarrage: '' } as const
-
-function Results({ today }: { today: string }) {
-  const list = useResults(() => resultsAwaited(today), [today])
-  return <>{(list ?? []).map((s) => <ResultCard key={s.id} s={s} today={today} />)}</>
-}
 
 function ResultCard({ s, today }: { s: PlannedSession; today: string }) {
   const [v, setV] = useState('')

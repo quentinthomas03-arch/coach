@@ -21,10 +21,11 @@ export function RouteCard({ today }: { today: string }) {
       <p className="text-sm text-muted">
         {done ? 'Objectif atteint : place à la forme continue.' : `Environ ${weeksLeft(l.repriseLevel)} semaines si elles se passent bien, moins si c’est facile.`}
       </p>
+      {!done && (
       <ol className="space-y-1">
         {REPRISE_LEVELS.map((r) => {
-          const past = done || r.level < l.repriseLevel
-          const here = !done && r.level === l.repriseLevel
+          const past = r.level < l.repriseLevel
+          const here = r.level === l.repriseLevel
           return (
             <li key={r.level} className={`flex items-center gap-2 rounded-btn px-2 py-1.5 text-sm ${here ? 'bg-accent text-on-accent font-semibold' : past ? 'text-muted' : ''}`} aria-current={here ? 'step' : undefined}>
               <span className="num w-5 shrink-0" aria-hidden>
@@ -36,8 +37,9 @@ export function RouteCard({ today }: { today: string }) {
           )
         })}
       </ol>
+      )}
       <details>
-        <summary className="text-sm font-semibold min-h-[44px] flex items-center">Je pense être plus loin : faire le test</summary>
+        <summary className="text-sm font-semibold min-h-[44px] flex items-center">{done ? 'Pas si sûr après la coupure ? Faire le test' : 'Je pense être plus loin : faire le test'}</summary>
         <div className="space-y-2">
           <p className="text-sm">Après 5 min de marche, cours tranquillement, en pouvant parler. Arrête dès que ce n’est plus le cas, ou à 30 min. Aucune douleur tolérée.</p>
           <Stepper label="J’ai tenu" value={minutes} onChange={setMinutes} min={1} max={30} unit="min" />

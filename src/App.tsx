@@ -50,6 +50,19 @@ export default function App() {
     })()
   }, [])
 
+  // Retour sur l'appli après une sortie : elle reste ouverte en fond, on récupère donc les données à nouveau.
+  useEffect(() => {
+    if (!onboarded) return
+    let last = Date.now()
+    const onShow = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 2 * 60_000) return
+      last = Date.now()
+      dailyRefresh(todayISO()).catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [onboarded])
+
   if (!ready) return null
   if (!accepted)
     return (

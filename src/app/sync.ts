@@ -3,6 +3,7 @@ import { db, getSetting, setSetting, type CoachDB } from '../data/db'
 import { addDays } from '../domain/dates'
 import { explainError, IntervalsClient, toStartDateLocal, type IntervalsEventInput } from '../integrations/intervals'
 import { loadCredentials, logSync } from '../integrations/intervalsStore'
+import { watchText } from '../domain/watch'
 import { KEYS } from './config'
 import { isRunSession } from './plan'
 
@@ -19,14 +20,17 @@ export function toEvent(s: PlannedSession): IntervalsEventInput {
     start_date_local: toStartDateLocal(s.date),
     type: 'Run',
     name: `Coach · ${s.title}`,
-    description: s.workoutText,
+    description: s.workout ? watchText(s.workout) : s.workoutText,
     moving_time: s.durationMin * 60,
   }
 }
 
-export function sessionsToSend(all: PlannedSession[], today: ISODate): PlannedSession[] {
+/** À changer quand le format envoyé change : les séances déjà envoyées repartent une fois. */
+const WATCH_FORMAT = 2
+
+export function sessionsToSend(all: PlannedSession[], today: ISODate, resend = false): PlannedSession[] {
   const end = addDays(today, SYNC_HORIZON_DAYS)
-  return all.filter((s) => isRunSession(s) && s.status === 'planned' && s.date >= today && s.date < end && !!s.workoutText && s.sync.status !== 'sent')
+  return all.filter((s) => isRunSession(s) && s.status === 'planned' && s.date >= today && s.date < end && !!s.workoutText && (resend || s.sync.status !== 'sent'))
 }
 
 export interface SyncResult {
@@ -43,7 +47,8 @@ export async function syncToWatch(today: ISODate, database: CoachDB = db, client
     client = new IntervalsClient(creds)
   }
   const pending = (await getSetting<string[]>(KEYS.pendingDeletes, database)) ?? []
-  const toSend = sessionsToSend(await database.sessions.where('date').aboveOrEqual(today).toArray(), today)
+  const resend = (await getSetting<number>('watch.format', database)) !== WATCH_FORMAT
+  const toSend = sessionsToSend(await database.sessions.where('date').aboveOrEqual(today).toArray(), today, resend)
   let deleted = 0
   try {
     if (pending.length) {
@@ -61,6 +66,7 @@ export async function syncToWatch(today: ISODate, database: CoachDB = db, client
         }
       })
     }
+    await setSetting('watch.format', WATCH_FORMAT, database)
     const message = toSend.length || deleted ? `${toSend.length} séance(s) envoyée(s), ${deleted} retirée(s).` : 'Montre à jour.'
     if (toSend.length || deleted) await logSync('sync-montre', true, message)
     return { ok: true, sent: toSend.length, deleted, message }

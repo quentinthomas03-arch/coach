@@ -75,7 +75,7 @@ const mmss = (sec: number) => {
 
 function targetText(t?: Target): string {
   if (!t) return ''
-  if (t.kind === 'pace') return `${formatPace(t.fastSecPerKm)}–${formatPace(t.slowSecPerKm)}/km`
+  if (t.kind === 'pace') return `${formatPace(t.fastSecPerKm)}–${formatPace(t.slowSecPerKm)}/km, moy. ${formatPace((t.fastSecPerKm + t.slowSecPerKm) / 2)}`
   return `zone ${t.zone}${t.kind === 'hrZone' ? ' cardio' : ''}`
 }
 

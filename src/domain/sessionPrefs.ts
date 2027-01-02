@@ -12,6 +12,8 @@ import type { SessionPaces } from './sessionPaces'
  */
 export interface SessionPrefs {
   walk: boolean
+  /** Mon allure de footing (s/km), donnée à la main : remplace le calcul. */
+  easyPace?: number
   warmupPace?: number
   easyOffset: number
   /** Décalage des allures rapides (s/km), réglé par le coach après les séances de qualité. */
@@ -24,6 +26,11 @@ export const OFFSET_LIMIT = 60
 
 /** Décale les fourchettes d'allure selon mes préférences. */
 export function adjustPaces(sp: SessionPaces | undefined, p: SessionPrefs): SessionPaces | undefined {
+  const x = p.easyPace
+  if (x) {
+    const base = sp ?? { walk: [540, 720], steady: [x - 45, x - 30], threshold: [x - 75, x - 60], interval: [x - 105, x - 90], estimated: true }
+    sp = { ...(base as SessionPaces), easy: [x - 10, x + 10], jog: [x, x + 45] }
+  }
   if (!sp) return sp
   const o = p.easyOffset
   const shift = ([a, b]: [number, number], d: number): [number, number] => [a + d, b + d]

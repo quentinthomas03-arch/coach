@@ -26,6 +26,7 @@ import { NouveauDepart } from '../components/NouveauDepart'
 import { startExpressStrength } from '../../app/depart'
 import { getEvaluations } from '../../app/evaluation'
 import { AdviceCard } from '../components/AdviceCard'
+import { FrequencyCard } from '../components/FrequencyCard'
 import { TellCoach } from '../components/TellCoach'
 import { yesterdayValues } from '../../app/signals'
 import { getBreath } from '../../app/extras'
@@ -515,6 +516,7 @@ export function Today() {
           <p className="text-muted text-sm mt-1">Récupérer fait partie de l’entraînement. Une marche tranquille est toujours une bonne idée.</p>
         </section>
       )}
+      <FrequencyCard today={today} />
       <TellCoach view={view} />
       <AdviceCard today={today} />
       {!view.pause && (

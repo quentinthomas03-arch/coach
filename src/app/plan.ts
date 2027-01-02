@@ -1,3 +1,4 @@
+import { getSignals } from './signals'
 import { shortSleepWeek } from '../domain/trends'
 import type { ISODate, PlannedSession, PlanVersion } from '../data/types'
 import { db, getSetting, setSetting, type CoachDB } from '../data/db'
@@ -59,6 +60,7 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
   const decisions: LevelDecision[] = []
   const [sessions, feedback, checkins] = await Promise.all([database.sessions.toArray(), database.feedback.toArray(), database.checkins.toArray()])
   const wellness = await database.wellness.toArray()
+  const signals = await getSignals(database)
   let { repriseLevel, strengthLevel, mode = 'reprise', formeBaseMinutes, levelWeeks = 0 } = cfg
   let prevStrength
   while (week < currentWeek) {
@@ -67,6 +69,9 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
     // Créneaux de la semaine : une séance ratée remplacée ne compte qu'une fois.
     run.planned = Math.min(run.planned, cfg.runsPerWeek)
     run.done = Math.min(run.done, run.planned)
+    // Une douleur dite au coach dans la semaine compte autant qu'au check du matin.
+    const end = addDays(week, 7)
+    run.pain ||= signals.some((s) => s.kind === 'douleur' && s.date >= week && s.date < end)
     if (run.planned > 0 && mode === 'reprise') {
       let d = nextLevel(repriseLevel, { ...run, weeksAtLevel: levelWeeks })
       if (d.change === 'monte' && !d.completed && shortSleepWeek(wellness, week))
@@ -76,7 +81,6 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
       decisions.push(d)
       if (d.completed) {
         // Passage en Forme continue : on part du volume de course de cette dernière semaine.
-        const end = addDays(week, 7)
         mode = 'forme'
         // Point de départ : le temps de course réellement fait (hors échauffement guidé et étirements).
         formeBaseMinutes = Math.max(90, sessions.filter((s) => s.date >= week && s.date < end && isRunSession(s) && s.status === 'done').reduce((a, s) => a + runningMinutes(s), 0))

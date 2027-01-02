@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useDbQuery } from '../useDbQuery'
 import type { DayAvailability, PlannedSession } from '../../data/types'
@@ -224,6 +225,23 @@ export function Week() {
   return (
     <div className="space-y-4">
       <PageTitle>Semaine</PageTitle>
+      <div className="grid grid-cols-2 gap-2">
+        <Link to="/maintenant" className="btn-primary col-span-2">
+          Je fais quoi ?
+        </Link>
+        <Link to="/carte" className="btn-secondary px-2">
+          À la carte
+        </Link>
+        <Link to="/circuits" className="btn-secondary px-2">
+          Circuits
+        </Link>
+        <Link to="/routine/bureau" className="btn-secondary px-2">
+          Pause bureau
+        </Link>
+        <Link to="/exercices" className="btn-secondary px-2">
+          Exercices
+        </Link>
+      </div>
       <RouteCard today={todayISO()} />
       <div className="grid grid-cols-2 gap-2">
         <button className={offset === 0 ? 'btn-primary' : 'btn-secondary'} onClick={() => setOffset(0)}>

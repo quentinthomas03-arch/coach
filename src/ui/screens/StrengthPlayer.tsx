@@ -87,6 +87,7 @@ export function StrengthPlayer() {
                     </button>
                   ))}
                 </div>
+                {exFb[it.exerciseId] && exFb[it.exerciseId] !== 'ok' && <p className="text-xs text-muted mt-1">Prochaine fois : un cran {exFb[it.exerciseId] === 'trop-facile' ? 'au-dessus' : 'en dessous'}.</p>}
               </li>
             ))}
           </ul>

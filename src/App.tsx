@@ -7,6 +7,9 @@ import { dailyRefresh } from './app/daily'
 import { todayISO } from './domain/dates'
 import { Layout } from './ui/Layout'
 import { DisclaimerGate } from './ui/components/Disclaimer'
+import { CoachHub } from './ui/screens/CoachHub'
+import { Health } from './ui/screens/Health'
+import { Evening } from './ui/screens/Evening'
 import { Today } from './ui/screens/Today'
 import { Settings } from './ui/screens/Settings'
 import { Diagnostic } from './ui/screens/Diagnostic'
@@ -81,6 +84,9 @@ export default function App() {
           <Route path="/guide/:id" element={<GuidedRun />} />
           <Route path="/nutrition" element={<Nutrition />} />
           <Route path="/suivi" element={<Suivi />} />
+          <Route path="/coach" element={<CoachHub />} />
+          <Route path="/sante" element={<Health />} />
+          <Route path="/soir" element={<Evening />} />
           <Route path="/reglages" element={<Settings />} />
           <Route path="/diagnostic" element={<Diagnostic />} />
           <Route path="*" element={<Navigate to="/aujourdhui" replace />} />

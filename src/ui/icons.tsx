@@ -43,3 +43,9 @@ export const IconPlus = (p: SVGProps<SVGSVGElement>) => (
 export const IconBack = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M15 18l-6-6 6-6" /></svg>
 )
+export const IconCoach = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z" /></svg>
+)
+export const IconHealth = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z" /></svg>
+)

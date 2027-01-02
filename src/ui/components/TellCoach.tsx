@@ -33,12 +33,12 @@ function reply(s: Signal, today: Signal[]): string {
 }
 
 /** Saisie en un geste ou en une phrase ; le coach répond et adapte la séance du jour. */
-export function TellCoach({ view }: { view: TodayView }) {
+export function TellCoach({ view, startOpen = false }: { view: TodayView; startOpen?: boolean }) {
   const [text, setText] = useState('')
   const [pick, setPick] = useState<'douleur' | 'sport'>()
   const [sport, setSport] = useState<SportType>('Walk')
   const [lost, setLost] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(startOpen)
   const all = useDbQuery(() => getSignals(), [])
   if (!all) return null
   const mine = all.filter((s) => s.date === view.today)

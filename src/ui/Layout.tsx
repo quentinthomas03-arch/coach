@@ -1,5 +1,5 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
-import { IconFood, IconSettings, IconStats, IconToday, IconWeek } from './icons'
+import { IconCoach, IconHealth, IconSettings, IconStats, IconToday, IconWeek } from './icons'
 import { BackupBanner } from './components/BackupBanner'
 import { useDbQuery } from './useDbQuery'
 import { getTabac } from '../app/config'
@@ -7,8 +7,9 @@ import { todayISO } from '../domain/dates'
 
 const TABS = [
   { to: '/aujourdhui', label: "Aujourd'hui", Icon: IconToday },
-  { to: '/semaine', label: 'Plan', Icon: IconWeek },
-  { to: '/nutrition', label: 'Nutrition', Icon: IconFood },
+  { to: '/semaine', label: 'Séances', Icon: IconWeek },
+  { to: '/coach', label: 'Coach', Icon: IconCoach },
+  { to: '/sante', label: 'Santé', Icon: IconHealth },
   { to: '/suivi', label: 'Progrès', Icon: IconStats },
 ]
 
@@ -17,7 +18,7 @@ export function Layout() {
   const inPlan = pathname === '/semaine' || pathname === '/plan'
   const tabac = useDbQuery(() => getTabac(), [])
   // SOS toujours à portée de pouce une fois l'arrêt commencé (Aujourd'hui a déjà son bouton).
-  const showSos = !!tabac && todayISO() >= tabac.quitDate && pathname !== '/tabac' && pathname !== '/aujourdhui' && !pathname.startsWith('/renfo')
+  const showSos = !!tabac && todayISO() >= tabac.quitDate && pathname !== '/tabac' && !pathname.startsWith('/renfo')
   return (
     <div className="min-h-[100dvh] flex flex-col">
       <header className="sticky top-0 z-10 bg-bg/90 backdrop-blur pt-[env(safe-area-inset-top)]">
@@ -55,7 +56,7 @@ export function Layout() {
         aria-label="Navigation principale"
         className="fixed bottom-0 inset-x-0 z-10 bg-surface/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {TABS.map(({ to, label, Icon }) => (
             <li key={to}>
               <NavLink
@@ -68,7 +69,7 @@ export function Layout() {
                   const isActive = active || (to === '/semaine' && inPlan)
                   return (
                   <>
-                    <span className={`flex items-center justify-center w-12 h-7 rounded-full ${isActive ? 'bg-accent text-on-accent' : ''}`}>
+                    <span className={`flex items-center justify-center w-11 h-7 rounded-full ${isActive ? 'bg-accent text-on-accent' : ''}`}>
                       <Icon width={20} height={20} />
                     </span>
                     {label}

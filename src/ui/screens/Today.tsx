@@ -417,6 +417,11 @@ export function NutritionCard({ today }: { today: string }) {
 }
 
 
+function Results({ today }: { today: string }) {
+  const list = useResults(() => resultsAwaited(today), [today])
+  return <>{(list ?? []).map((s) => <ResultCard key={s.id} s={s} today={today} />)}</>
+}
+
 function ResultCard({ s, today }: { s: PlannedSession; today: string }) {
   const [v, setV] = useState('')
   const isTest = s.title === TEST_TITLE

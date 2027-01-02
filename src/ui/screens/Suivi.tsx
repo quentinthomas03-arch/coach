@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { EasyCurve } from '../components/EasyCurve'
 import { MuscleSection } from '../components/MuscleSection'
 import { ZonesSection } from '../components/ZonesSection'
 import { ProgressTrends } from '../components/ProgressTrends'
@@ -81,6 +82,7 @@ export function Suivi() {
         Mon évaluation et mon profil
       </Link>
       <ProgressTrends />
+      <EasyCurve />
       <DefiSection />
       <ScoresSection />
       <MuscleSection />

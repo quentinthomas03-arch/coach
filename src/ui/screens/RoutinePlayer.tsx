@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../data/db'
+import { logMini, miniRoutine } from '../../app/mini'
+import { todayISO } from '../../domain/dates'
 import { routineFor, type FragileZone, type Routine } from '../../domain/routines'
 import { useDbQuery } from '../useDbQuery'
 import { MOBILITY } from '../../domain/library'
@@ -22,11 +24,13 @@ export function RoutinePlayer() {
   const { id } = useParams() as { id: string }
   const nav = useNavigate()
   const zones = useDbQuery(async () => ((await db.profile.get('me'))?.injuries ?? []) as FragileZone[], [])
+  const mini = id === 'prevention' || id === 'dix' ? id : undefined
+  const built = useDbQuery(async () => (mini ? await miniRoutine(mini, todayISO()) : null), [mini])
   const [i, setI] = useState(-1)
   const [left, setLeft] = useState(0)
   const [paused, setPaused] = useState(false)
   const ctx = useRef<AudioContext | null>(null)
-  const routine = zones ? (MOBILITY[id] ?? routineFor(id === 'echauffement' ? 'echauffement' : 'etirements', zones)) : undefined
+  const routine = mini ? (built ?? undefined) : zones ? (MOBILITY[id] ?? routineFor(id === 'echauffement' ? 'echauffement' : 'etirements', zones)) : undefined
   const steps = routine ? stepsOf(routine) : []
   const beep = (f = 880) => {
     try {
@@ -65,12 +69,17 @@ export function RoutinePlayer() {
     if (s) say(`${s.name}${s.side ? `, ${s.side}` : ''}`)
   }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const finished = !!routine && i >= steps.length && steps.length > 0
+  useEffect(() => {
+    if (finished && mini && routine) void logMini(mini, routine, todayISO())
+  }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!routine) return null
   const total = Math.round(steps.reduce((a, s) => a + s.sec, 0) / 60)
   if (i >= steps.length)
     return (
       <div className="space-y-4">
-        <h1 className="display text-3xl">{id === 'echauffement' ? 'Prêt à courir !' : id === 'bureau' ? 'Pause faite !' : 'Bien récupéré !'}</h1>
+        <h1 className="display text-3xl">{id === 'echauffement' ? 'Prêt à courir !' : id === 'dix' ? 'C’est fait, et ça compte !' : id === 'bureau' ? 'Pause faite !' : 'Bien récupéré !'}</h1>
         <p>{id === 'echauffement' ? 'Lance ta séance sur la montre : elle commence par l’échauffement progressif.' : 'Bois un grand verre d’eau avant de reprendre.'}</p>
         <button className="btn-primary w-full" onClick={() => nav('/aujourdhui')}>
           Retour à Aujourd’hui

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { buildWeeklyReview } from '../../app/review'
+import { buildWeeklyReview, weekExtras } from '../../app/review'
 import { buildMonthlyReview } from '../../app/progress'
 import { addDays, mondayOf, todayISO } from '../../domain/dates'
 import { reviewText } from '../../domain/weeklyReview'
@@ -15,6 +15,7 @@ export function Bilan() {
   const [y, m] = today.split('-').map(Number)
   const month = offset === 0 ? today.slice(0, 7) : m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
   const r = useDbQuery(() => (mode === 'mois' ? buildMonthlyReview(month, today) : buildWeeklyReview(monday, today)), [mode, month, monday, today])
+  const extras = useDbQuery(() => weekExtras(monday), [monday])
   const [msg, setMsg] = useState('')
   if (!r) return null
   return (
@@ -36,6 +37,18 @@ export function Bilan() {
           {mode === 'mois' ? 'Le précédent' : 'La précédente'}
         </button>
       </div>
+      {mode === 'semaine' && extras && (
+        <section className="card tint tint-course space-y-2">
+          <h2 className="display text-lg">Ce qui a progressé</h2>
+          <ul className="list-disc pl-5 text-[15px]">
+            {extras.progress.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+          {offset === 0 && <p className="text-[15px] font-semibold">{extras.change}</p>}
+          {r.coach.filter((c) => !c.startsWith('Semaine en cours'))[0] && <p className="text-[15px]">💡 {r.coach.filter((c) => !c.startsWith('Semaine en cours'))[0]}</p>}
+        </section>
+      )}
       <section className="card">
         <h2 className="display text-lg mb-1">{mode === 'mois' ? 'Ton mois' : 'Ta semaine'}</h2>
         <ul className="list-disc pl-5 space-y-1 text-[15px]">

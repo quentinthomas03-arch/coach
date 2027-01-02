@@ -27,6 +27,7 @@ import { startExpressStrength } from '../../app/depart'
 import { getEvaluations } from '../../app/evaluation'
 import { AdviceCard } from '../components/AdviceCard'
 import { FrequencyCard } from '../components/FrequencyCard'
+import { MiniButtons } from '../components/MiniButtons'
 import { Debrief } from '../components/Debrief'
 import { ChallengeCard } from '../components/ChallengeCard'
 import { TellCoach } from '../components/TellCoach'
@@ -536,6 +537,7 @@ export function Today() {
       {!view.checkin && <CheckinCard today={today} tabacPrep={tabacAsk} />}
       <Messages list={view.messages.filter((m) => m.kind === 'alerte')} today={today} />
       <TellCoach view={view} />
+      <MiniButtons afterRun={view.todaySessions.some((s) => s.kind !== 'renfo' && s.kind !== 'repos')} />
       <FrequencyCard today={today} />
       <ChallengeCard today={today} />
       <NouveauDepart />

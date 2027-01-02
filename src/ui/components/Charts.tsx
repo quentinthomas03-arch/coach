@@ -93,7 +93,7 @@ export function LineChart({ title, unit, data, height = 120 }: { title: string; 
       <figcaption className="mb-2">
         <span className="block font-semibold">{title}</span>
         <span className="block num text-sm text-muted" aria-live="polite">
-          {data[shown].label} : <strong className="text-ink">{String(data[shown].value).replace('.', ',')} {unit}</strong>
+          {data[shown].label} : <strong className="text-ink">{data[shown].detail ?? `${String(data[shown].value).replace('.', ',')} ${unit}`}</strong>
         </span>
       </figcaption>
       <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label={`${title}, de ${min} à ${max} ${unit}`}>

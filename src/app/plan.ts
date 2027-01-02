@@ -61,6 +61,7 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
   const [sessions, feedback, checkins] = await Promise.all([database.sessions.toArray(), database.feedback.toArray(), database.checkins.toArray()])
   const wellness = await database.wellness.toArray()
   const signals = await getSignals(database)
+  const myWeek = await getSetting<string>('level.manualWeek', database)
   let { repriseLevel, strengthLevel, mode = 'reprise', formeBaseMinutes, levelWeeks = 0 } = cfg
   let prevStrength
   while (week < currentWeek) {
@@ -76,6 +77,8 @@ export async function applyWeeklyReviews(today: ISODate, database: CoachDB = db)
       let d = nextLevel(repriseLevel, { ...run, weeksAtLevel: levelWeeks })
       if (d.change === 'monte' && !d.completed && shortSleepWeek(wellness, week))
         d = { level: repriseLevel, change: 'stable', reason: 'Nuits courtes cette semaine (moins de 6 h) : on consolide ce niveau avant de monter.' }
+      if (d.change === 'monte' && !d.completed && week === myWeek)
+        d = { level: repriseLevel, change: 'stable', reason: 'Tu as déjà monté d’un cran toi-même cette semaine.' }
       levelWeeks = d.level === repriseLevel ? levelWeeks + 1 : 0
       repriseLevel = d.level
       decisions.push(d)

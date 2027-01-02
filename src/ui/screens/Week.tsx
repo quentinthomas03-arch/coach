@@ -14,6 +14,7 @@ import { Choice } from '../components/Choice'
 import { LockTag, StatusTag, WatchBadge, WorkoutSteps, sessionSummary } from '../components/SessionBits'
 import { DAY_NAMES, WeekEditor } from '../components/WeekEditor'
 import { PageTitle } from '../Layout'
+import { LevelCard } from '../components/LevelCard'
 import { CalendarCard } from '../components/CalendarCard'
 
 const afterChange = (today: string) => syncToWatch(today).catch(() => undefined)
@@ -296,6 +297,7 @@ export function Week() {
         </section>
       )}
 
+      <LevelCard today={todayISO()} />
       <CalendarCard />
 
       {adding ? <AddSession weekStart={weekStart} today={today} onClose={() => setAdding(false)} /> : (

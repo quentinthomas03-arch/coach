@@ -5,7 +5,7 @@ export function MiniButtons({ afterRun }: { afterRun: boolean }) {
     <div className={`grid gap-2 ${afterRun ? 'grid-cols-2' : ''}`}>
       {afterRun && (
         <Link to="/routine/prevention" className="btn-secondary px-2">
-          🦵 Prévention 8 min
+          🦵 Prévention 6 min
         </Link>
       )}
       <Link to="/routine/dix" className="btn-secondary px-2">

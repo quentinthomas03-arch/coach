@@ -15,7 +15,7 @@ const it = (name: string, description: string, sec: number, sides?: boolean): Ro
 export const preventionLevel = (timesDone: number, pain: boolean) => (pain ? 0 : Math.min(3, 1 + Math.floor(timesDone / 4)))
 
 export function preventionRoutine(level: number, zones: FragileZone[] = []): Routine {
-  const sec = level >= 3 ? 55 : level === 2 ? 45 : 35
+  const sec = level >= 3 ? 65 : level === 2 ? 55 : 45
   const base =
     level === 0
       ? [
